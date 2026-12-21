@@ -69,13 +69,13 @@ Docker quedó como opción local, no como despliegue (ver plan, Infraestructura)
 
 - [x] **T063** [P] Crear `render.yaml` con el web service de la API (Python 3.13, plan `0.5c-512mb`, región `virginia`, migraciones en `preDeployCommand`, gunicorn en `$PORT`, salud en `/api/productos`) y `DATABASE_URL`/`CORS_ORIGINS` a completar en el panel. *Verificable:* el arranque de gunicorn y las migraciones funcionan con los mismos comandos en local (o en Linux).
 - [x] **T064** [P] Crear `web/vercel.json` (rutas del cliente a `index.html`) y aceptar `VITE_API_URL` con o sin `/` final, con prueba.
-- [ ] **T065** Documentar en `README.md` el despliegue paso a paso (Neon, Render, Vercel y orden para configurar `VITE_API_URL` y `CORS_ORIGINS`).
+- [x] **T065** Documentar en `README.md` el despliegue paso a paso (Neon, Render, Vercel y orden para configurar `VITE_API_URL` y `CORS_ORIGINS`).
 
 ## Fase 7: Cierre
 
 - [x] **T070** Recorrer manualmente los criterios CA-1 a CA-20 sobre la aplicación levantada con Docker Compose y marcar cada casilla en `spec.md`. *Hecho el 2026-12-20 con la API en su entorno virtual y la web compilada para producción (`npm run build` + `npm run preview`), sobre la base de pruebas; falta repetirlo con Docker Compose junto con T062.*
 - [x] **T071** Completar `README.md` con el arranque completo (`docker compose up --build`) y retirar `index.html` (prototipo) si ya no aporta.
-- [ ] **T072** Cambiar el estado de la especificación a `implementada` y marcar las tareas de este archivo (las de la fase 6 quedan opcionales). → **Abrir PR de `chore/despliegue-render`.**
+- [x] **T072** Cambiar el estado de la especificación a `implementada` y marcar las tareas de este archivo (las de la fase 6 quedan opcionales). → **Abrir PR de `chore/despliegue-render`.**
 
 ## Cobertura de criterios de aceptación
 
