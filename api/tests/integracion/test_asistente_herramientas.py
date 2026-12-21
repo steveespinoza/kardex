@@ -76,7 +76,9 @@ def test_ver_kardex_da_lo_mismo_que_kardex(client, inventario):
     """RN-9, RN-10"""
     arroz = inventario["arroz"]["id"]
 
-    assert ejecutar("ver_kardex", producto_id=arroz) == client.get(f"/api/kardex/{arroz}").get_json()
+    assert (
+        ejecutar("ver_kardex", producto_id=arroz) == client.get(f"/api/kardex/{arroz}").get_json()
+    )
 
 
 def test_ver_kardex_de_un_producto_inexistente_es_error(inventario):
@@ -87,7 +89,9 @@ def test_ver_kardex_de_un_producto_inexistente_es_error(inventario):
 
 def test_salidas_de_un_rango_de_fechas(inventario):
     """CA-5 · RN-10"""
-    resultado = ejecutar("buscar_movimientos", tipo="salida", desde="2026-12-14", hasta="2026-12-20")
+    resultado = ejecutar(
+        "buscar_movimientos", tipo="salida", desde="2026-12-14", hasta="2026-12-20"
+    )
 
     assert [s["codigo"] for s in resultado["registros"]] == ["S-0003", "S-0002"]
     assert [s["producto_codigo"] for s in resultado["registros"]] == ["P-0001", "P-0002"]
@@ -138,7 +142,9 @@ def test_entradas_de_una_factura(inventario):
 
 
 def test_entradas_de_un_rango_de_fechas(inventario):
-    resultado = ejecutar("buscar_movimientos", tipo="entrada", desde="2026-12-05", hasta="2026-12-05")
+    resultado = ejecutar(
+        "buscar_movimientos", tipo="entrada", desde="2026-12-05", hasta="2026-12-05"
+    )
 
     assert [e["codigo"] for e in resultado["registros"]] == ["E-0002"]
 
