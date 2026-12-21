@@ -22,7 +22,7 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 
 ## Fase 4: Cierre
 
-- [ ] **T030** Verificar en el navegador el alta y la categoría agregada por SQL, marcar las casillas de `spec.md`, cambiar la spec a `implementada` y actualizar `ARQUITECTURA.md` y `README.md`. → **Abrir PR de `feature/unidades-y-categorias`.**
+- [x] **T030** Verificar en el navegador el alta y la categoría agregada por SQL, marcar las casillas de `spec.md`, cambiar la spec a `implementada` y actualizar `ARQUITECTURA.md` y `README.md`. → **Abrir PR de `feature/unidades-y-categorias`.**
 
 ## Cobertura de criterios de aceptación
 

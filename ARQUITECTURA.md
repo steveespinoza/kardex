@@ -39,8 +39,11 @@ Capas: **blueprint** (HTTP y validación) → **service** (reglas de negocio, tr
 ## 3. Modelo de datos (PostgreSQL)
 
 ```
-producto(id PK, codigo UNIQUE, nombre, categoria, unidad, creado_en)
+categoria(id PK, nombre UNIQUE COLLATE sin_tildes CHECK sin espacios extremos)
+          -- 10 iniciales en la migración 0002; solo se agregan por SQL
+producto(id PK, codigo UNIQUE, nombre, categoria_id FK, unidad, creado_en)
          UNIQUE INDEX (lower(nombre))
+         CHECK unidad IN (las 10 de app/catalogos.py)
 entrada(id PK, codigo UNIQUE, producto_id FK, proveedor, nro_factura,
         fecha_compra, cantidad INT CHECK>0,
         costo_unitario NUMERIC(12,2) CHECK>0, creado_en)

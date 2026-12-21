@@ -1,7 +1,7 @@
 # Especificación: Unidades y categorías de lista
 
 - **ID:** 004
-- **Estado:** aprobada
+- **Estado:** implementada
 - **Fecha:** 2026-12-21
 
 ## Objetivo
@@ -48,16 +48,16 @@ Esta especificación reemplaza la regla «unidad y categoría en texto libre» d
 
 ## Criterios de aceptación
 
-- [ ] **CA-1.** Dado que abro «Nuevo producto», cuando despliego Unidad, entonces veo las 10 unidades de RN-1 en ese orden y ninguna está elegida.
-- [ ] **CA-2.** Dado que abro «Nuevo producto», cuando despliego Categoría, entonces veo las 10 categorías iniciales en orden alfabético y ninguna está elegida.
-- [ ] **CA-3.** Dado que registro un producto sin elegir unidad o categoría, entonces se marca el campo que falta y no se registra nada.
-- [ ] **CA-4.** Dado que registro «Arroz» con categoría Abarrotes y unidad kg, entonces se crea y la lista de productos muestra Abarrotes y kg.
-- [ ] **CA-5.** Dado que alguien envía a la API una unidad fuera de la lista (por ejemplo «kilo»), entonces se rechaza indicando el campo Unidad.
-- [ ] **CA-6.** Dado que alguien envía a la API una categoría que no existe, entonces se rechaza indicando el campo Categoría.
-- [ ] **CA-7.** Dado que se agrega la categoría «Mascotas» con una consulta directa a la base, cuando vuelvo a abrir «Nuevo producto», entonces «Mascotas» aparece en la lista en su lugar alfabético.
-- [ ] **CA-8.** Dado que se intenta agregar en la base una categoría «abarrotes» o « Abarrotes », entonces la base la rechaza por repetida.
-- [ ] **CA-9.** Dado un producto registrado con su unidad, cuando registro una entrada o una salida de él, entonces la unidad se muestra como hoy.
-- [ ] **CA-10.** Dado que no hay forma en la web ni en la API de crear, editar o eliminar categorías, entonces solo se pueden consultar.
+- [x] **CA-1.** Dado que abro «Nuevo producto», cuando despliego Unidad, entonces veo las 10 unidades de RN-1 en ese orden y ninguna está elegida.
+- [x] **CA-2.** Dado que abro «Nuevo producto», cuando despliego Categoría, entonces veo las 10 categorías iniciales en orden alfabético y ninguna está elegida.
+- [x] **CA-3.** Dado que registro un producto sin elegir unidad o categoría, entonces se marca el campo que falta y no se registra nada.
+- [x] **CA-4.** Dado que registro «Arroz» con categoría Abarrotes y unidad kg, entonces se crea y la lista de productos muestra Abarrotes y kg.
+- [x] **CA-5.** Dado que alguien envía a la API una unidad fuera de la lista (por ejemplo «kilo»), entonces se rechaza indicando el campo Unidad.
+- [x] **CA-6.** Dado que alguien envía a la API una categoría que no existe, entonces se rechaza indicando el campo Categoría.
+- [x] **CA-7.** Dado que se agrega la categoría «Mascotas» con una consulta directa a la base, cuando vuelvo a abrir «Nuevo producto», entonces «Mascotas» aparece en la lista en su lugar alfabético.
+- [x] **CA-8.** Dado que se intenta agregar en la base una categoría «abarrotes» o « Abarrotes », entonces la base la rechaza por repetida.
+- [x] **CA-9.** Dado un producto registrado con su unidad, cuando registro una entrada o una salida de él, entonces la unidad se muestra como hoy.
+- [x] **CA-10.** Dado que no hay forma en la web ni en la API de crear, editar o eliminar categorías, entonces solo se pueden consultar.
 
 ## Fuera de alcance
 
