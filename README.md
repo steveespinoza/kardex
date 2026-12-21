@@ -17,7 +17,7 @@ Sistema web de control de inventario (kardex) para una tienda. Registra producto
 | API | Flask (Python) |
 | Base de datos | PostgreSQL |
 
-El diseño técnico está en [ARQUITECTURA.md](ARQUITECTURA.md). `index.html` es un prototipo funcional de un solo archivo (datos en el navegador) que sirve de referencia de pantallas y reglas.
+El diseño técnico está en [ARQUITECTURA.md](ARQUITECTURA.md).
 
 ## Metodología: Spec-Driven Development
 
@@ -29,6 +29,18 @@ Cada funcionalidad pasa por cuatro artefactos dentro de `specs/NNN-nombre/`, en 
 4. **Implementación** — en una rama propia, siguiendo las tareas, con pruebas.
 
 Las plantillas están en [specs/_plantillas](specs/_plantillas) y los principios que toda especificación debe respetar, en [specs/constitucion.md](specs/constitucion.md).
+
+## Arranque completo con Docker
+
+Con [Docker](https://docs.docker.com/get-docker/) instalado, desde la raíz del repositorio:
+
+```bash
+docker compose up --build         # base, API y web → http://localhost:8080
+docker compose down               # detiene todo (los datos quedan en el volumen datos_db)
+docker compose down -v            # detiene todo y borra los datos
+```
+
+La API aplica las migraciones al arrancar y la web (nginx) reenvía `/api` a la API, así que todo funciona en un solo origen. Este arranque usa la base PostgreSQL del contenedor `db`, no Neon.
 
 ## Desarrollo de la API
 
@@ -83,6 +95,7 @@ npm run dev                       # web en http://localhost:5173
 | Lint | `npm run lint` |
 | Formato | `npm run format` (revisar sin cambiar: `npm run format:check`) |
 | Build de producción | `npm run build` (sale en `web/dist/`) |
+| Probar el build de producción | `npm run preview` → http://localhost:4173 (también reenvía `/api`) |
 | Todo lo anterior | `npm run verificar` |
 
 Las pruebas no necesitan la API: usan MSW con respuestas reales de la API guardadas en `web/src/test/respuestas.json`.

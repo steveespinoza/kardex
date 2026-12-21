@@ -1,5 +1,6 @@
-# Base de datos local opcional. Por defecto el desarrollo y las pruebas usan
-# PostgreSQL gestionado (Neon) configurado en api/.env.
+# Aplicación completa: base de datos, API y web.
+#   docker compose up --build      → http://localhost:8080
+# Para desarrollar solo con la base local: docker compose up -d db
 services:
   db:
     image: postgres:16
@@ -16,6 +17,35 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgresql://kardex:kardex@db:5432/kardex
+      APP_TIMEZONE: America/Lima
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/productos')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  web:
+    build: ./web
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   datos_db:
