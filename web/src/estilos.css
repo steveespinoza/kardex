@@ -641,7 +641,7 @@ textarea:disabled {
 
 .asistente-formulario {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--espacio-3);
   align-items: start;
 }
@@ -649,4 +649,21 @@ textarea:disabled {
 .asistente-formulario .boton {
   align-self: start;
   margin-top: calc(var(--texto-12) + var(--espacio-2));
+}
+
+.asistente-formulario textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* En pantallas angostas el botón va debajo de la caja de texto. */
+@media (max-width: 480px) {
+  .asistente-formulario {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .asistente-formulario .boton {
+    margin-top: 0;
+    justify-self: end;
+  }
 }
