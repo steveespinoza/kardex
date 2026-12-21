@@ -170,7 +170,7 @@ web/src/
 
 **Producción** (decidido el 2026-12-20; reemplaza a Docker Compose como despliegue principal):
 
-- **API en Render**, web service con runtime Python nativo (sin Docker) definido en `render.yaml` (Blueprint): plan de pago de entrada (`0.5c-512mb`, siempre encendido; el plan gratuito se apaga tras 15 min sin tráfico y no tiene comando previo al despliegue), región `virginia` (cerca de Neon us-east-1), `rootDir: api`, build `pip install .`, `preDeployCommand: flask --app wsgi db upgrade` (migraciones antes de cada despliegue) y arranque `gunicorn wsgi:app --bind 0.0.0.0:$PORT`. Verificación de salud en `/api/productos`.
+- **API en Render**, web service con runtime Python nativo (sin Docker) definido en `render.yaml` (Blueprint): plan **gratuito** porque el sistema es para una demo (se apaga tras 15 min sin tráfico y tarda ~1 min en despertar), región `virginia` (cerca de Neon us-east-1), `rootDir: api`, build `pip install .` y arranque `flask --app wsgi db upgrade && gunicorn wsgi:app --bind 0.0.0.0:$PORT` (el plan gratuito no tiene `preDeployCommand`; las migraciones son idempotentes). Para uso real: plan `0.5c-512mb` con las migraciones en `preDeployCommand`. Verificación de salud en `/api/productos`.
 - **Base en Neon**, en una rama propia de producción (separada de `main` = desarrollo y `test` = pruebas), con la cadena **sin pooling**.
 - **Web en Vercel** (plan Hobby, gratuito), con Root Directory `web`, preset Vite y `web/vercel.json` que reescribe las rutas del cliente a `index.html`. La web llama a la API por `VITE_API_URL` (URL de Render, leída en el build), y la API autoriza el dominio de Vercel en `CORS_ORIGINS`.
 - Secretos (`DATABASE_URL`) solo en el panel de Render; nunca en el repositorio.
