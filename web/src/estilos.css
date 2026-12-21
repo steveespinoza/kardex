@@ -315,3 +315,92 @@ input.cifra,
 .cifra {
   font-family: var(--fuente-mono);
 }
+
+/* Ventana modal con barra de título */
+
+.modal-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: var(--espacio-4);
+  background: rgb(0 0 0 / 0.4);
+}
+
+.modal {
+  width: min(560px, 100%);
+  max-height: calc(100vh - 2 * var(--espacio-4));
+  overflow: auto;
+  background: var(--color-superficie);
+  border-radius: var(--radio-md);
+  box-shadow: var(--bisel-afuera);
+  padding: var(--espacio-1);
+}
+
+.modal-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding: var(--espacio-1) var(--espacio-1) var(--espacio-1) var(--espacio-3);
+  color: var(--color-sobre-primario);
+  background: var(--color-primario);
+  border-radius: var(--radio-sm);
+}
+
+.modal-barra h2 {
+  margin: 0;
+  font-size: var(--texto-16);
+}
+
+.modal-cerrar {
+  width: 28px;
+  height: 28px;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-texto);
+  background: var(--color-superficie);
+  border: 0;
+  border-radius: var(--radio-sm);
+  box-shadow: var(--bisel-afuera);
+  cursor: pointer;
+}
+
+.modal-cerrar:active {
+  box-shadow: var(--bisel-adentro);
+}
+
+.modal-cuerpo {
+  padding: var(--espacio-4);
+}
+
+.modal-cuerpo .formulario {
+  grid-template-columns: 1fr;
+  margin-bottom: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.formulario-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+}
+
+.boton-secundario {
+  color: var(--color-texto);
+  background: var(--color-superficie);
+  box-shadow: var(--bisel-afuera);
+}
+
+.boton-secundario:active {
+  box-shadow: var(--bisel-adentro);
+}
+
+.barra-acciones {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--espacio-4);
+}

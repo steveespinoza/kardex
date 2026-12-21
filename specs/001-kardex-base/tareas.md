@@ -81,8 +81,8 @@ Docker quedó como opción local, no como despliegue (ver plan, Infraestructura)
 ## Fase 8: Orden alfabético y formulario modal (agregada el 2026-12-21)
 
 - [x] **T080** Agregar a `api/tests/integracion/test_productos.py` la prueba de orden alfabético sin distinguir mayúsculas ni tildes y luego ordenar `listar_productos` por nombre con la colación `und-x-icu` (CA-21).
-- [ ] **T081** Crear `components/Modal.jsx` (diálogo accesible: título, Esc, foco inicial y de regreso) con su prueba en `componentes.test.jsx` y sus estilos de ventana en `estilos.css` (CA-22).
-- [ ] **T082** Actualizar `pages/Productos.test.jsx` (abrir, cerrar, registrar y error dentro del modal) y luego `pages/Productos.jsx` para usar el modal (CA-1, CA-3, CA-17, CA-22).
+- [x] **T081** Crear `components/Modal.jsx` (diálogo accesible: título, Esc, foco inicial y de regreso) con su prueba en `componentes.test.jsx` y sus estilos de ventana en `estilos.css` (CA-22).
+- [x] **T082** Actualizar `pages/Productos.test.jsx` (abrir, cerrar, registrar y error dentro del modal) y luego `pages/Productos.jsx` para usar el modal (CA-1, CA-3, CA-17, CA-22).
 - [ ] **T083** Verificar en el navegador CA-21 y CA-22 y marcar las casillas en `spec.md`. → **Abrir PR de `feature/productos-modal`.**
 
 ## Cobertura de criterios de aceptación
