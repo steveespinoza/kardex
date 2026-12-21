@@ -1,34 +1,40 @@
 import { useEffect, useState } from "react";
 
-import { filtrarProductos, MINIMO_CARACTERES, normalizar } from "../utils/busqueda";
+import { useBuscarProductos } from "../hooks/consultas";
+import { useRetardado } from "../hooks/useRetardado";
+import { MINIMO_CARACTERES, normalizar } from "../utils/busqueda";
 
 /**
  * Campo de búsqueda de productos (patrón combobox de WAI-ARIA).
- * Sugiere por nombre o código desde el 3.er carácter; solo cuenta lo que se elige de la lista.
- * `valor` es el id elegido como texto ("" si no hay) y `onCambiar` recibe el nuevo id.
+ * Busca en la API por nombre o código desde el 3.er carácter, entre todos los productos
+ * (spec 005, RN-9), y muestra como máximo 20 sugerencias (RN-10).
+ * Solo cuenta lo que se elige de la lista.
+ * `valor` es el id elegido como texto ("" si no hay). `onCambiar(id, producto)` recibe el
+ * nuevo id y el producto completo (o "" y null al anular la elección).
  * Recibe de FormField `id`, `aria-invalid` y `aria-describedby`, que pasan al input.
  */
-export default function BuscadorProducto({
-  id,
-  productos,
-  cargando = false,
-  valor,
-  onCambiar,
-  onBlur,
-  ref,
-  ...aria
-}) {
+export default function BuscadorProducto({ id, valor, onCambiar, onBlur, ref, ...aria }) {
   const [texto, setTexto] = useState("");
   const [editando, setEditando] = useState(false);
   const [abierto, setAbierto] = useState(false);
   const [activo, setActivo] = useState(-1);
+  const [elegido, setElegido] = useState(null);
+
+  const buscado = useRetardado(editando ? texto : "");
+  const busqueda = useBuscarProductos(buscado);
+  // Mientras se escribe, las sugerencias de una búsqueda anterior no se muestran.
+  const largo = normalizar(texto).length;
+  const vigente = editando && buscado === texto && busqueda.isSuccess;
+  const buscando = editando && abierto && largo >= MINIMO_CARACTERES && !vigente;
+  const sugerencias = vigente ? busqueda.data.registros : [];
+  const listaVisible = abierto && sugerencias.length > 0;
+  const opcionActiva = listaVisible ? sugerencias[activo] : undefined;
 
   const idLista = `${id}-sugerencias`;
   const idOpcion = (p) => `${id}-opcion-${p.id}`;
-  const elegido = productos?.find((p) => String(p.id) === String(valor));
-  const sugerencias = editando ? filtrarProductos(productos, texto) : [];
-  const listaVisible = abierto && sugerencias.length > 0;
-  const opcionActiva = listaVisible ? sugerencias[activo] : undefined;
+  // Si el formulario vacía el valor (por ejemplo al reiniciarse), el campo se vacía también.
+  const nombreElegido =
+    valor && elegido && String(elegido.id) === String(valor) ? elegido.nombre : "";
 
   useEffect(() => {
     if (opcionActiva)
@@ -36,12 +42,15 @@ export default function BuscadorProducto({
   });
 
   function aviso() {
-    if (!editando || !abierto) return "";
-    const largo = normalizar(texto).length;
-    if (largo === 0) return "";
-    if (cargando) return "Cargando productos…";
+    if (!editando || !abierto || largo === 0) return "";
     if (largo < MINIMO_CARACTERES) return `Escribe al menos ${MINIMO_CARACTERES} caracteres`;
-    return sugerencias.length === 0 ? "Sin coincidencias" : "";
+    if (busqueda.isError) return "No se pudo buscar. Intenta de nuevo.";
+    if (!vigente) return "Buscando…";
+    if (sugerencias.length === 0) return "Sin coincidencias";
+    if (busqueda.data.total > sugerencias.length) {
+      return "Hay más coincidencias: escribe más para afinar";
+    }
+    return "";
   }
 
   function escribir(evento) {
@@ -49,11 +58,12 @@ export default function BuscadorProducto({
     setEditando(true);
     setAbierto(true);
     setActivo(-1);
-    if (valor) onCambiar("");
+    if (valor) onCambiar("", null);
   }
 
   function elegir(producto) {
-    onCambiar(String(producto.id));
+    setElegido(producto);
+    onCambiar(String(producto.id), producto);
     setTexto(producto.nombre);
     setEditando(false);
     setAbierto(false);
@@ -73,7 +83,8 @@ export default function BuscadorProducto({
         setActivo((i) => Math.max(i - 1, 0));
         break;
       case "Enter":
-        if (!listaVisible) return;
+        // Con la lista abierta o una búsqueda en curso, Enter no envía el formulario.
+        if (!listaVisible && !buscando) return;
         evento.preventDefault();
         if (opcionActiva) elegir(opcionActiva);
         break;
@@ -106,7 +117,7 @@ export default function BuscadorProducto({
         aria-expanded={listaVisible}
         aria-controls={idLista}
         aria-activedescendant={opcionActiva ? idOpcion(opcionActiva) : undefined}
-        value={editando ? texto : (elegido?.nombre ?? "")}
+        value={editando ? texto : nombreElegido}
         onChange={escribir}
         onKeyDown={teclear}
         onFocus={() => editando && setAbierto(true)}
