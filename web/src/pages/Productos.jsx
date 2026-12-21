@@ -11,9 +11,6 @@ import { useCrearProducto, useProductos } from "../hooks/consultas";
 import { aplicarErroresDelServidor } from "../utils/errores";
 import { texto } from "../utils/validacion";
 
-const texto = (maximo) =>
-  z.string().trim().min(1, "No puede estar vacío").max(maximo, `Máximo ${maximo} caracteres`);
-
 const esquema = z.object({ nombre: texto(120), categoria: texto(60), unidad: texto(20) });
 const CAMPOS = ["nombre", "categoria", "unidad"];
 
