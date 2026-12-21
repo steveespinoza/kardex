@@ -48,7 +48,7 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 - [x] **T040** Crear `web/` con Vite + React (JSX), React Router, TanStack Query, React Hook Form, Zod, ESLint, Prettier, Vitest, Testing Library y MSW. *Verificable:* `npm run lint`, `npm test` y `npm run build` terminan sin errores.
 - [x] **T041** [P] Crear `web/src/utils/formato.js` (moneda `es-PE`/`PEN` y fecha `dd/mm/aaaa`) con sus pruebas (RN-12).
 - [x] **T042** [P] Crear `web/src/api/client.js` (`ErrorApi` a partir del formato de error de la API) y los módulos `productos.js`, `entradas.js`, `salidas.js`, `kardex.js`, con los manejadores MSW basados en respuestas reales de la API.
-- [ ] **T043** Crear los componentes `DataTable`, `FormField`, `Alert` y `Moneda`, con estados de carga, vacío y error, siguiendo la guía de diseño.
+- [x] **T043** Crear los componentes `DataTable`, `FormField`, `Alert` y `Moneda`, con estados de carga, vacío y error, siguiendo la guía de diseño.
 - [ ] **T044** Crear `App.jsx` con las 4 rutas y la navegación, y los hooks `useProductos`, `useEntradas`, `useSalidas`, `useKardex` con invalidación tras registrar.
 - [ ] **T045** Escribir `pages/Productos.test.jsx` (registro, error de campo vacío, error de nombre repetido junto al campo, tabla con saldos) y luego implementar `pages/Productos.jsx` (CA-1, CA-3, CA-15, CA-17).
 - [ ] **T046** Escribir `pages/Entradas.test.jsx` (unidad en solo lectura, subtotal recalculado, cantidad/costo/fecha inválidos) y luego implementar `pages/Entradas.jsx` (CA-4, CA-10, CA-11, CA-12, CA-18).
