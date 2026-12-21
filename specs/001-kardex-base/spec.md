@@ -75,26 +75,26 @@ Una fila por movimiento con: fecha, código, tipo (entrada o salida); cantidad, 
 
 ## Criterios de aceptación
 
-- [ ] **CA-1** Dado que no hay productos, cuando registro "Arroz", categoría "Abarrotes", unidad "kg", entonces se crea con código `P-0001`, stock 0, costo promedio S/ 0.00 y valor S/ 0.00.
-- [ ] **CA-2** Dado un producto registrado, cuando registro otro, entonces recibe el siguiente código consecutivo (`P-0002`).
-- [ ] **CA-3** Dado un formulario de producto con nombre, categoría o unidad vacíos, cuando intento guardarlo, entonces se rechaza indicando el campo faltante.
-- [ ] **CA-4** Dado "Arroz" con stock 0, cuando registro una entrada de 10 a S/ 5.00, entonces se crea con código `E-0001`, unidad "kg", subtotal S/ 50.00, y el saldo queda en 10 unidades, promedio S/ 5.00, valor S/ 50.00.
-- [ ] **CA-5** Dado "Arroz" con saldo 10 a S/ 5.00, cuando registro una entrada de 10 a S/ 6.00, entonces el saldo queda en 20 unidades, promedio S/ 5.50, valor S/ 110.00.
-- [ ] **CA-6** Dado "Arroz" con saldo 20 a S/ 5.50, cuando registro una salida de 5, entonces se crea con código `S-0001`, se valoriza en S/ 27.50, y el saldo queda en 15 unidades, promedio S/ 5.50, valor S/ 82.50.
-- [ ] **CA-7** Dado "Arroz" con saldo 15, cuando intento una salida de 16, entonces se rechaza, se informa que el stock disponible es 15, y no se registra ninguna salida ni cambia el saldo.
-- [ ] **CA-8** Dado "Arroz" con saldo 15 a S/ 5.50, cuando registro una salida de 15, entonces el saldo queda en 0 unidades y valor S/ 0.00.
-- [ ] **CA-9** Dado un producto con stock 0, cuando intento una salida de cualquier cantidad, entonces se rechaza.
-- [ ] **CA-10** Dado el formulario de entrada o salida, cuando ingreso una cantidad 0, negativa o con decimales, entonces se rechaza.
-- [ ] **CA-11** Dado el formulario de entrada, cuando ingreso un costo unitario 0, negativo o con más de 2 decimales, entonces se rechaza.
-- [ ] **CA-12** Dado el formulario de entrada, cuando selecciono un producto, entonces se muestra su unidad sin poder editarla, y el subtotal se actualiza al cambiar cantidad o costo.
-- [ ] **CA-13** Dado el formulario de salida, cuando selecciono un producto, entonces se muestra su stock disponible antes de guardar.
-- [ ] **CA-14** Dado "Arroz" con los movimientos de CA-4 a CA-6, cuando consulto su kardex, entonces veo las tres filas con los valores y saldos indicados en esos criterios.
-- [ ] **CA-15** Dado varios productos con movimientos, cuando consulto la lista de productos, entonces cada uno muestra su stock, costo promedio y valor actuales.
-- [ ] **CA-16** Dado dos salidas del mismo producto registradas al mismo tiempo que juntas superan el stock, cuando ambas se procesan, entonces solo se acepta la que cabe en el stock y la otra se rechaza.
-- [ ] **CA-17** Dado que existe "Arroz", cuando intento registrar otro producto llamado " arroz ", entonces se rechaza por nombre repetido.
-- [ ] **CA-18** Dado el formulario de entrada o salida, cuando ingreso una fecha posterior a hoy, entonces se rechaza.
-- [ ] **CA-19** Dado una entrada con factura "F001-123" del proveedor "Distribuidora Sur", cuando registro otra entrada con la misma factura y proveedor para otro producto, entonces se acepta.
-- [ ] **CA-20** Dado "Arroz" con una entrada registrada hoy con fecha 2026-12-20, cuando registro después otra entrada con fecha 2026-12-15, entonces el kardex la muestra después de la primera y su saldo se calcula sobre el saldo vigente al registrarla.
+- [x] **CA-1** Dado que no hay productos, cuando registro "Arroz", categoría "Abarrotes", unidad "kg", entonces se crea con código `P-0001`, stock 0, costo promedio S/ 0.00 y valor S/ 0.00.
+- [x] **CA-2** Dado un producto registrado, cuando registro otro, entonces recibe el siguiente código consecutivo (`P-0002`).
+- [x] **CA-3** Dado un formulario de producto con nombre, categoría o unidad vacíos, cuando intento guardarlo, entonces se rechaza indicando el campo faltante.
+- [x] **CA-4** Dado "Arroz" con stock 0, cuando registro una entrada de 10 a S/ 5.00, entonces se crea con código `E-0001`, unidad "kg", subtotal S/ 50.00, y el saldo queda en 10 unidades, promedio S/ 5.00, valor S/ 50.00.
+- [x] **CA-5** Dado "Arroz" con saldo 10 a S/ 5.00, cuando registro una entrada de 10 a S/ 6.00, entonces el saldo queda en 20 unidades, promedio S/ 5.50, valor S/ 110.00.
+- [x] **CA-6** Dado "Arroz" con saldo 20 a S/ 5.50, cuando registro una salida de 5, entonces se crea con código `S-0001`, se valoriza en S/ 27.50, y el saldo queda en 15 unidades, promedio S/ 5.50, valor S/ 82.50.
+- [x] **CA-7** Dado "Arroz" con saldo 15, cuando intento una salida de 16, entonces se rechaza, se informa que el stock disponible es 15, y no se registra ninguna salida ni cambia el saldo.
+- [x] **CA-8** Dado "Arroz" con saldo 15 a S/ 5.50, cuando registro una salida de 15, entonces el saldo queda en 0 unidades y valor S/ 0.00.
+- [x] **CA-9** Dado un producto con stock 0, cuando intento una salida de cualquier cantidad, entonces se rechaza.
+- [x] **CA-10** Dado el formulario de entrada o salida, cuando ingreso una cantidad 0, negativa o con decimales, entonces se rechaza.
+- [x] **CA-11** Dado el formulario de entrada, cuando ingreso un costo unitario 0, negativo o con más de 2 decimales, entonces se rechaza.
+- [x] **CA-12** Dado el formulario de entrada, cuando selecciono un producto, entonces se muestra su unidad sin poder editarla, y el subtotal se actualiza al cambiar cantidad o costo.
+- [x] **CA-13** Dado el formulario de salida, cuando selecciono un producto, entonces se muestra su stock disponible antes de guardar.
+- [x] **CA-14** Dado "Arroz" con los movimientos de CA-4 a CA-6, cuando consulto su kardex, entonces veo las tres filas con los valores y saldos indicados en esos criterios.
+- [x] **CA-15** Dado varios productos con movimientos, cuando consulto la lista de productos, entonces cada uno muestra su stock, costo promedio y valor actuales.
+- [x] **CA-16** Dado dos salidas del mismo producto registradas al mismo tiempo que juntas superan el stock, cuando ambas se procesan, entonces solo se acepta la que cabe en el stock y la otra se rechaza.
+- [x] **CA-17** Dado que existe "Arroz", cuando intento registrar otro producto llamado " arroz ", entonces se rechaza por nombre repetido.
+- [x] **CA-18** Dado el formulario de entrada o salida, cuando ingreso una fecha posterior a hoy, entonces se rechaza.
+- [x] **CA-19** Dado una entrada con factura "F001-123" del proveedor "Distribuidora Sur", cuando registro otra entrada con la misma factura y proveedor para otro producto, entonces se acepta.
+- [x] **CA-20** Dado "Arroz" con una entrada registrada hoy con fecha 2026-12-20, cuando registro después otra entrada con fecha 2026-12-15, entonces el kardex la muestra después de la primera y su saldo se calcula sobre el saldo vigente al registrarla.
 
 ## Fuera de alcance
 

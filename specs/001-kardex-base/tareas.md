@@ -64,7 +64,7 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 
 ## Fase 7: Cierre
 
-- [ ] **T070** Recorrer manualmente los criterios CA-1 a CA-20 sobre la aplicación levantada con Docker Compose y marcar cada casilla en `spec.md`.
+- [x] **T070** Recorrer manualmente los criterios CA-1 a CA-20 sobre la aplicación levantada con Docker Compose y marcar cada casilla en `spec.md`. *Hecho el 2026-12-20 con la API en su entorno virtual y la web compilada para producción (`npm run build` + `npm run preview`), sobre la base de pruebas; falta repetirlo con Docker Compose junto con T062.*
 - [ ] **T071** Completar `README.md` con el arranque completo (`docker compose up --build`) y retirar `index.html` (prototipo) si ya no aporta.
 - [ ] **T072** Cambiar el estado de la especificación a `implementada` y marcar todas las tareas de este archivo. → **Abrir PR de `feature/001-despliegue`.**
 
