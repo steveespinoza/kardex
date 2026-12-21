@@ -16,6 +16,7 @@ y la segunda ve el saldo que dejó la primera.
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
+from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
 from sqlalchemy import func, select
@@ -152,7 +153,7 @@ def registrar_entrada(
     producto_id: int,
     proveedor: str,
     nro_factura: str,
-    fecha_compra,
+    fecha_compra: date,
     cantidad: int,
     costo_unitario: Decimal,
 ) -> Entrada:
@@ -174,7 +175,9 @@ def registrar_entrada(
     return entrada
 
 
-def registrar_salida(producto_id: int, fecha_salida, cantidad: int) -> tuple[Salida, Movimiento]:
+def registrar_salida(
+    producto_id: int, fecha_salida: date, cantidad: int
+) -> tuple[Salida, Movimiento]:
     with _transaccion():
         producto = _bloquear_producto(producto_id)
         resultado = calcular_salida(saldo_actual(producto.id), cantidad)  # RN-10
@@ -188,7 +191,7 @@ def registrar_salida(producto_id: int, fecha_salida, cantidad: int) -> tuple[Sal
 
 
 def _movimiento(
-    producto_id: int, tipo: str, codigo: str, fecha, cantidad: int, r: ResultadoMovimiento
+    producto_id: int, tipo: str, codigo: str, fecha: date, cantidad: int, r: ResultadoMovimiento
 ) -> Movimiento:
     return Movimiento(
         producto_id=producto_id,
