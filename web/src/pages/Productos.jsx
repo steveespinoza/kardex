@@ -8,12 +8,16 @@ import DataTable from "../components/DataTable";
 import FormField from "../components/FormField";
 import Modal from "../components/Modal";
 import Moneda from "../components/Moneda";
-import { useCrearProducto, useProductos } from "../hooks/consultas";
+import { useCategorias, useCrearProducto, useProductos, useUnidades } from "../hooks/consultas";
 import { aplicarErroresDelServidor } from "../utils/errores";
-import { texto } from "../utils/validacion";
+import { idElegido, texto } from "../utils/validacion";
 
-const esquema = z.object({ nombre: texto(120), categoria: texto(60), unidad: texto(20) });
-const CAMPOS = ["nombre", "categoria", "unidad"];
+const esquema = z.object({
+  nombre: texto(120),
+  categoria_id: idElegido("Selecciona una categoría"),
+  unidad: z.string().min(1, "Selecciona una unidad"),
+});
+const CAMPOS = ["nombre", "categoria_id", "unidad"];
 
 const columnas = [
   { clave: "codigo", titulo: "Código" },
@@ -32,6 +36,8 @@ const columnas = [
 
 export default function Productos() {
   const productos = useProductos();
+  const unidades = useUnidades();
+  const categorias = useCategorias();
   const crear = useCrearProducto();
   const [mensaje, setMensaje] = useState(null);
   const [errorGeneral, setErrorGeneral] = useState(null);
@@ -44,7 +50,7 @@ export default function Productos() {
     formState: { errors },
   } = useForm({
     resolver: zodResolver(esquema),
-    defaultValues: { nombre: "", categoria: "", unidad: "" },
+    defaultValues: { nombre: "", categoria_id: "", unidad: "" },
   });
 
   function abrir() {
@@ -80,16 +86,25 @@ export default function Productos() {
           <FormField id="nombre" etiqueta="Nombre" error={errors.nombre?.message}>
             <input {...register("nombre")} autoComplete="off" />
           </FormField>
-          <FormField id="categoria" etiqueta="Categoría" error={errors.categoria?.message}>
-            <input {...register("categoria")} autoComplete="off" />
+          <FormField id="categoria_id" etiqueta="Categoría" error={errors.categoria_id?.message}>
+            <select {...register("categoria_id")}>
+              <option value="">Selecciona…</option>
+              {categorias.data?.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nombre}
+                </option>
+              ))}
+            </select>
           </FormField>
-          <FormField
-            id="unidad"
-            etiqueta="Unidad"
-            error={errors.unidad?.message}
-            ayuda="kg, caja, und…"
-          >
-            <input {...register("unidad")} autoComplete="off" />
+          <FormField id="unidad" etiqueta="Unidad" error={errors.unidad?.message}>
+            <select {...register("unidad")}>
+              <option value="">Selecciona…</option>
+              {unidades.data?.map((u) => (
+                <option key={u} value={u}>
+                  {u}
+                </option>
+              ))}
+            </select>
           </FormField>
           <div className="formulario-acciones">
             <button

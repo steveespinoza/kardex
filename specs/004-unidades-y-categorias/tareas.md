@@ -18,7 +18,7 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 ## Fase 3: Interfaz web
 
 - [x] **T020** Capturar de la API real `unidades`, `categorias`, `producto_creado` y `error_categoria_no_encontrada` en `web/src/test/respuestas.json` con sus manejadores MSW, y agregar `api/catalogos.js`, `useUnidades` y `useCategorias`.
-- [ ] **T021** Escribir las pruebas y cambiar `pages/Productos.jsx` para usar los desplegables de Categoría y Unidad (CA-1 a CA-4, CA-6, CA-9).
+- [x] **T021** Escribir las pruebas y cambiar `pages/Productos.jsx` para usar los desplegables de Categoría y Unidad (CA-1 a CA-4, CA-6, CA-9).
 
 ## Fase 4: Cierre
 
