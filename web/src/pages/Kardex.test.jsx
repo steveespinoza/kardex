@@ -1,10 +1,11 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import { respuestas, responder } from "../test/manejadores";
 import { renderizar } from "../test/renderizar";
 import { elegirProducto } from "../test/elegirProducto";
 import { movimientosDePrueba } from "../test/generar";
 import { servidor } from "../test/servidor";
+import { esteMes, mesAnterior } from "../utils/formato";
 import Kardex from "./Kardex";
 
 function celdas(codigo) {
@@ -128,4 +129,151 @@ test("al elegir otro producto vuelve a la página 1 (RN-5)", async () => {
   await elegirProducto(usuario, campo, "Azúcar");
   expect(await screen.findByRole("cell", { name: "E-0001" })).toBeInTheDocument();
   expect(screen.getByRole("navigation", { name: "Paginación" })).toHaveTextContent("Página 1");
+});
+
+// --- Filtros del kardex (spec 007) ---------------------------------------------------------
+
+const conPeriodo = { ...respuestas.kardex, periodo: respuestas.periodo_kardex };
+
+function fijarFecha(etiqueta, valor) {
+  fireEvent.change(screen.getByLabelText(etiqueta), { target: { value: valor } });
+}
+
+async function abrirArroz(manejador = responder.kardex(conPeriodo)) {
+  servidor.use(responder.productos(), manejador);
+  const resultado = renderizar(<Kardex />);
+  await elegirProducto(resultado.usuario, screen.getByLabelText("Producto"), "Arroz");
+  await screen.findByRole("cell", { name: "E-0001" });
+  return resultado;
+}
+
+test("envía las fechas y el tipo elegidos (RN-1, RN-2)", async () => {
+  const capturados = [];
+  const { usuario } = await abrirArroz(responder.kardex(conPeriodo, capturados));
+
+  fijarFecha("Desde", "2026-12-01");
+  fijarFecha("Hasta", "2026-12-31");
+  await usuario.selectOptions(screen.getByLabelText("Tipo"), "Salidas");
+
+  await waitFor(() =>
+    expect(capturados.at(-1)).toEqual({
+      pagina: "1",
+      desde: "2026-12-01",
+      hasta: "2026-12-31",
+      tipo: "salida",
+    }),
+  );
+  expect(capturados[0]).toEqual({ pagina: "1" });
+});
+
+test("muestra el resumen del periodo (CA-2 · RN-6)", async () => {
+  await abrirArroz();
+  fijarFecha("Desde", "2026-12-01");
+
+  const resumen = await screen.findByRole("region", { name: "Resumen del periodo" });
+  expect(within(resumen).getByText("Saldo inicial").closest("div")).toHaveTextContent(
+    "Saldo inicial15 kgC.P. S/ 3.50Valor S/ 52.50",
+  );
+  expect(within(resumen).getByText("Entradas").closest("div")).toHaveTextContent(
+    "Entradas10 kgS/ 41.00",
+  );
+  expect(within(resumen).getByText("Salidas").closest("div")).toHaveTextContent(
+    "Salidas6 kgS/ 22.44",
+  );
+  expect(within(resumen).getByText("Saldo final").closest("div")).toHaveTextContent(
+    "Saldo final19 kgC.P. S/ 3.74Valor S/ 71.06",
+  );
+  expect(screen.queryByRole("note")).not.toBeInTheDocument();
+});
+
+test("sin fechas no muestra el resumen (RN-11)", async () => {
+  await abrirArroz(responder.kardex());
+  expect(screen.queryByRole("region", { name: "Resumen del periodo" })).not.toBeInTheDocument();
+});
+
+test("avisa si hay movimientos fuera de orden de fecha (CA-14 · RN-12)", async () => {
+  const periodo = { ...respuestas.periodo_kardex, fuera_de_orden: true };
+  await abrirArroz(responder.kardex({ ...respuestas.kardex, periodo }));
+  fijarFecha("Desde", "2026-11-01");
+
+  expect(await screen.findByRole("note")).toHaveTextContent(
+    "Hay movimientos registrados fuera de orden de fecha en este periodo",
+  );
+});
+
+test("un rango invertido no consulta y muestra el error (CA-5 · RN-3)", async () => {
+  const capturados = [];
+  await abrirArroz(responder.kardex(conPeriodo, capturados));
+  const consultas = capturados.length;
+
+  fijarFecha("Hasta", "2026-12-01");
+  await waitFor(() => expect(capturados).toHaveLength(consultas + 1));
+  fijarFecha("Desde", "2026-12-10");
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "La fecha Desde no puede ser posterior a Hasta",
+  );
+  expect(screen.getByLabelText("Desde")).toHaveAttribute("aria-invalid", "true");
+  expect(capturados).toHaveLength(consultas + 1);
+});
+
+test("los atajos llenan las fechas y Limpiar las vacía (CA-6, CA-11 · RN-4)", async () => {
+  const { usuario } = await abrirArroz();
+
+  await usuario.click(screen.getByRole("button", { name: "Este mes" }));
+  expect(screen.getByLabelText("Desde")).toHaveValue(esteMes().desde);
+  expect(screen.getByLabelText("Hasta")).toHaveValue(esteMes().hasta);
+
+  await usuario.click(screen.getByRole("button", { name: "Mes anterior" }));
+  expect(screen.getByLabelText("Desde")).toHaveValue(mesAnterior().desde);
+  expect(screen.getByLabelText("Hasta")).toHaveValue(mesAnterior().hasta);
+  await usuario.selectOptions(screen.getByLabelText("Tipo"), "Entradas");
+  expect(await screen.findByRole("region", { name: "Resumen del periodo" })).toBeInTheDocument();
+
+  await usuario.click(screen.getByRole("button", { name: "Limpiar" }));
+  expect(screen.getByLabelText("Desde")).toHaveValue("");
+  expect(screen.getByLabelText("Hasta")).toHaveValue("");
+  expect(screen.getByLabelText("Tipo")).toHaveValue("");
+  await waitFor(() =>
+    expect(screen.queryByRole("region", { name: "Resumen del periodo" })).not.toBeInTheDocument(),
+  );
+});
+
+test("al cambiar un filtro vuelve a la página 1 (CA-9 · RN-8)", async () => {
+  const capturados = [];
+  const datos = { ...conPeriodo, movimientos: movimientosDePrueba(25) };
+  const { usuario } = await abrirArroz(responder.kardex(datos, capturados));
+  await usuario.click(screen.getByRole("button", { name: "Siguiente" }));
+  await screen.findByRole("cell", { name: "E-0025" });
+
+  fijarFecha("Desde", "2026-12-01");
+
+  expect(await screen.findByRole("cell", { name: "E-0001" })).toBeInTheDocument();
+  expect(capturados.at(-1)).toEqual({ pagina: "1", desde: "2026-12-01" });
+});
+
+test("al elegir otro producto conserva los filtros (CA-10 · RN-10)", async () => {
+  const capturados = [];
+  const { usuario } = await abrirArroz(responder.kardex(conPeriodo, capturados));
+  fijarFecha("Desde", "2026-12-01");
+  await usuario.selectOptions(screen.getByLabelText("Tipo"), "Entradas");
+
+  await elegirProducto(usuario, screen.getByLabelText("Producto"), "Azúcar");
+
+  expect(screen.getByLabelText("Desde")).toHaveValue("2026-12-01");
+  await waitFor(() =>
+    expect(capturados.at(-1)).toEqual({ pagina: "1", desde: "2026-12-01", tipo: "entrada" }),
+  );
+});
+
+test("con filtros mantiene el saldo actual y avisa del periodo vacío (CA-4, CA-12)", async () => {
+  servidor.use(responder.productos(), responder.kardex({ ...conPeriodo, movimientos: [] }));
+  const { usuario } = renderizar(<Kardex />);
+  await elegirProducto(usuario, screen.getByLabelText("Producto"), "Arroz");
+  await screen.findByText("Este producto aún no tiene movimientos.");
+
+  fijarFecha("Desde", "2026-11-26");
+
+  expect(await screen.findByText("No hay movimientos en este periodo.")).toBeInTheDocument();
+  expect(screen.getByText(/Saldo actual:/)).toHaveTextContent("Saldo actual: 15 kg");
 });

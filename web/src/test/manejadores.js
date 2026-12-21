@@ -46,13 +46,16 @@ export const responder = {
     http.get("/api/salidas", ({ request }) =>
       HttpResponse.json(sobre(registros, paginaDe(request))),
     ),
-  kardex: ({ producto, movimientos } = respuestas.kardex) =>
-    http.get("/api/kardex/:id", ({ request }) =>
-      HttpResponse.json({
+  /** Kardex: guarda en `capturados` los parámetros de cada petición (filtros de la spec 007). */
+  kardex: ({ producto, movimientos, periodo = null } = respuestas.kardex, capturados = []) =>
+    http.get("/api/kardex/:id", ({ request }) => {
+      capturados.push(Object.fromEntries(new URL(request.url).searchParams));
+      return HttpResponse.json({
         producto,
         movimientos: sobre(movimientos.registros ?? movimientos, paginaDe(request)),
-      }),
-    ),
+        periodo,
+      });
+    }),
   /**
    * Asistente: `responderCon(cuerpo)` devuelve [respuesta, status] (puede ser una promesa,
    * para dejar la pregunta pendiente). Cada cuerpo recibido se agrega a `capturados`.

@@ -22,7 +22,7 @@ Cada tarea es pequeña y verificable, y se entrega en un commit con `Tarea: TNNN
 ## Fase 3: Web
 
 - [x] **T030** [P] Agregar `esteMes` y `mesAnterior` en `web/src/utils/formato.js`, con pruebas que incluyan los bordes de mes y de año (RN-4; CA-6).
-- [ ] **T031** Escribir las pruebas de `web/src/pages/Kardex.test.jsx`:
+- [x] **T031** Escribir las pruebas de `web/src/pages/Kardex.test.jsx`:
   - filtros enviados en la petición;
   - resumen y nota de fechas fuera de orden;
   - rango invertido;
