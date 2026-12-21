@@ -67,7 +67,7 @@ Docker quedó como opción local, no como despliegue (ver plan, Infraestructura)
 
 ## Fase 6b: Despliegue en Render y Vercel
 
-- [ ] **T063** [P] Crear `render.yaml` con el web service de la API (Python 3.13, plan `0.5c-512mb`, región `virginia`, migraciones en `preDeployCommand`, gunicorn en `$PORT`, salud en `/api/productos`) y `DATABASE_URL`/`CORS_ORIGINS` a completar en el panel. *Verificable:* el arranque de gunicorn y las migraciones funcionan con los mismos comandos en local (o en Linux).
+- [x] **T063** [P] Crear `render.yaml` con el web service de la API (Python 3.13, plan `0.5c-512mb`, región `virginia`, migraciones en `preDeployCommand`, gunicorn en `$PORT`, salud en `/api/productos`) y `DATABASE_URL`/`CORS_ORIGINS` a completar en el panel. *Verificable:* el arranque de gunicorn y las migraciones funcionan con los mismos comandos en local (o en Linux).
 - [ ] **T064** [P] Crear `web/vercel.json` (rutas del cliente a `index.html`) y aceptar `VITE_API_URL` con o sin `/` final, con prueba.
 - [ ] **T065** Documentar en `README.md` el despliegue paso a paso (Neon, Render, Vercel y orden para configurar `VITE_API_URL` y `CORS_ORIGINS`).
 

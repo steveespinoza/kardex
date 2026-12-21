@@ -1,0 +1,25 @@
+# Blueprint de Render: crea la API del kardex desde este repositorio.
+# Los valores secretos (DATABASE_URL) y el dominio de la web (CORS_ORIGINS)
+# se completan en el panel de Render al crear el Blueprint.
+services:
+  - type: web
+    runtime: python
+    name: kardex-api
+    plan: 0.5c-512mb
+    region: virginia
+    rootDir: api
+    buildCommand: pip install .
+    preDeployCommand: flask --app wsgi db upgrade
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2 --access-logfile -
+    healthCheckPath: /api/productos
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.4
+      - key: APP_TIMEZONE
+        value: America/Lima
+      # Cadena de Neon SIN pooling (rama de producción).
+      - key: DATABASE_URL
+        sync: false
+      # Dominio de la web en Vercel, p. ej. https://kardex.vercel.app (sin "/" final).
+      - key: CORS_ORIGINS
+        sync: false
