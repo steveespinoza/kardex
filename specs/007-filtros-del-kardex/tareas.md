@@ -39,8 +39,8 @@ Cada tarea es pequeña y verificable, y se entrega en un commit con `Tarea: TNNN
 
 ## Fase 4: Cierre
 
-- [ ] **T040** Revisar Kardex en el navegador con la base de desarrollo, en escritorio y en móvil. Actualizar `README.md` y `ARQUITECTURA.md` con los parámetros nuevos del endpoint.
-- [ ] **T041** Cerrar la funcionalidad:
+- [x] **T040** Revisar Kardex en el navegador con la base de desarrollo, en escritorio y en móvil. Actualizar `README.md` y `ARQUITECTURA.md` con los parámetros nuevos del endpoint.
+- [x] **T041** Cerrar la funcionalidad:
   - verificar todos los criterios;
   - pasar `revision-codigo`;
   - cambiar la spec a «implementada»;

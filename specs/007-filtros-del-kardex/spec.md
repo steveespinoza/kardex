@@ -1,7 +1,7 @@
 # Especificación: Filtros del kardex
 
 - **ID:** 007
-- **Estado:** aprobada
+- **Estado:** implementada
 - **Fecha:** 2026-12-21
 
 ## Objetivo
@@ -64,24 +64,24 @@ Ejemplo base: «Arroz extra» con 4 movimientos registrados en este orden:
 | 3 | Entrada de 10 a S/ 4.10 | 2026-12-05 | 25 · S/ 3.74 · S/ 93.50 |
 | 4 | Salida de 6 | 2026-12-15 | 19 · S/ 3.74 · S/ 71.06 |
 
-- [ ] **CA-1.** Dado el ejemplo, cuando elijo Desde 2026-12-01 y Hasta 2026-12-31, entonces veo solo los movimientos 3 y 4, con los mismos saldos que en el kardex completo.
-- [ ] **CA-2.** Dado lo anterior, entonces el resumen muestra:
+- [x] **CA-1.** Dado el ejemplo, cuando elijo Desde 2026-12-01 y Hasta 2026-12-31, entonces veo solo los movimientos 3 y 4, con los mismos saldos que en el kardex completo.
+- [x] **CA-2.** Dado lo anterior, entonces el resumen muestra:
   - saldo inicial: 15 · S/ 3.50 · S/ 52.50;
   - entradas del periodo: 10 por S/ 41.00;
   - salidas del periodo: 6 por S/ 22.44;
   - saldo final: 19 · S/ 3.74 · S/ 71.06.
-- [ ] **CA-3.** Dado el ejemplo, cuando elijo solo Desde 2026-12-01, entonces veo los movimientos 3 y 4. Cuando elijo solo Hasta 2026-11-30, entonces veo los movimientos 1 y 2, con saldo inicial 0 y saldo final 15 · S/ 3.50 · S/ 52.50.
-- [ ] **CA-4.** Dado el ejemplo, cuando elijo un rango sin movimientos (Desde 2026-11-26 y Hasta 2026-12-04), entonces la tabla dice que no hay movimientos en el periodo. El resumen muestra saldo inicial y final 15 · S/ 3.50 · S/ 52.50, y entradas y salidas en 0.
-- [ ] **CA-5.** Dado que elijo Desde posterior a Hasta, entonces no se consulta y veo «La fecha Desde no puede ser posterior a Hasta».
-- [ ] **CA-6.** Dado que hoy es 2026-12-21, cuando pulso «Este mes», entonces Desde es 2026-12-01 y Hasta 2026-12-21. Cuando pulso «Mes anterior», entonces Desde es 2026-11-01 y Hasta 2026-11-30.
-- [ ] **CA-7.** Dado el ejemplo, cuando elijo el tipo «Entradas», entonces veo solo los movimientos 1 y 3, con sus saldos del kardex completo. Con «Salidas», veo solo los movimientos 2 y 4.
-- [ ] **CA-8.** Dado diciembre y el tipo «Salidas», entonces veo solo el movimiento 4. El resumen sigue mostrando el saldo inicial 15, entradas del periodo 10, salidas del periodo 6 y saldo final 19.
-- [ ] **CA-9.** Dado un producto con 25 movimientos en el rango, entonces se ven de 20 en 20. Al cambiar cualquier filtro, vuelvo a la página 1. El resumen es el mismo en las dos páginas.
-- [ ] **CA-10.** Dado un periodo elegido, cuando elijo otro producto, entonces se conservan las fechas y el tipo, y veo el kardex filtrado del producto nuevo.
-- [ ] **CA-11.** Dado que pulso «Limpiar», entonces las fechas se vacían, el tipo vuelve a «Todos», el resumen desaparece y el kardex se ve como sin filtros.
-- [ ] **CA-12.** Dado cualquier filtro, entonces sigue visible el saldo actual del producto (19 · S/ 3.74 · S/ 71.06 en el ejemplo).
-- [ ] **CA-13.** Dado que la API recibe una fecha con formato inválido, un rango invertido o un tipo distinto de entrada o salida, entonces responde 400 con el campo que falla.
-- [ ] **CA-14.** Dado el ejemplo, cuando registro hoy una entrada de 5 con fecha 2026-11-20 (movimiento 5) y filtro noviembre, entonces veo los movimientos 1, 2 y 5 en ese orden y la nota de movimientos fuera de orden. Con diciembre no aparece la nota: el movimiento 5 no tiene fecha de diciembre ni quedó registrado entre los movimientos 3 y 4, así que el resumen sigue cuadrando.
+- [x] **CA-3.** Dado el ejemplo, cuando elijo solo Desde 2026-12-01, entonces veo los movimientos 3 y 4. Cuando elijo solo Hasta 2026-11-30, entonces veo los movimientos 1 y 2, con saldo inicial 0 y saldo final 15 · S/ 3.50 · S/ 52.50.
+- [x] **CA-4.** Dado el ejemplo, cuando elijo un rango sin movimientos (Desde 2026-11-26 y Hasta 2026-12-04), entonces la tabla dice que no hay movimientos en el periodo. El resumen muestra saldo inicial y final 15 · S/ 3.50 · S/ 52.50, y entradas y salidas en 0.
+- [x] **CA-5.** Dado que elijo Desde posterior a Hasta, entonces no se consulta y veo «La fecha Desde no puede ser posterior a Hasta».
+- [x] **CA-6.** Dado que hoy es 2026-12-21, cuando pulso «Este mes», entonces Desde es 2026-12-01 y Hasta 2026-12-21. Cuando pulso «Mes anterior», entonces Desde es 2026-11-01 y Hasta 2026-11-30.
+- [x] **CA-7.** Dado el ejemplo, cuando elijo el tipo «Entradas», entonces veo solo los movimientos 1 y 3, con sus saldos del kardex completo. Con «Salidas», veo solo los movimientos 2 y 4.
+- [x] **CA-8.** Dado diciembre y el tipo «Salidas», entonces veo solo el movimiento 4. El resumen sigue mostrando el saldo inicial 15, entradas del periodo 10, salidas del periodo 6 y saldo final 19.
+- [x] **CA-9.** Dado un producto con 25 movimientos en el rango, entonces se ven de 20 en 20. Al cambiar cualquier filtro, vuelvo a la página 1. El resumen es el mismo en las dos páginas.
+- [x] **CA-10.** Dado un periodo elegido, cuando elijo otro producto, entonces se conservan las fechas y el tipo, y veo el kardex filtrado del producto nuevo.
+- [x] **CA-11.** Dado que pulso «Limpiar», entonces las fechas se vacían, el tipo vuelve a «Todos», el resumen desaparece y el kardex se ve como sin filtros.
+- [x] **CA-12.** Dado cualquier filtro, entonces sigue visible el saldo actual del producto (19 · S/ 3.74 · S/ 71.06 en el ejemplo).
+- [x] **CA-13.** Dado que la API recibe una fecha con formato inválido, un rango invertido o un tipo distinto de entrada o salida, entonces responde 400 con el campo que falla.
+- [x] **CA-14.** Dado el ejemplo, cuando registro hoy una entrada de 5 con fecha 2026-11-20 (movimiento 5) y filtro noviembre, entonces veo los movimientos 1, 2 y 5 en ese orden y la nota de movimientos fuera de orden. Con diciembre no aparece la nota: el movimiento 5 no tiene fecha de diciembre ni quedó registrado entre los movimientos 3 y 4, así que el resumen sigue cuadrando.
 
 ## Fuera de alcance
 
