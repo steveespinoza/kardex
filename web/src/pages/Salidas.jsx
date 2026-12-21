@@ -8,7 +8,8 @@ import BuscadorProducto from "../components/BuscadorProducto";
 import DataTable from "../components/DataTable";
 import FormField from "../components/FormField";
 import Moneda from "../components/Moneda";
-import { useProductos, useRegistrarSalida, useSalidas } from "../hooks/consultas";
+import Paginacion from "../components/Paginacion";
+import { useRegistrarSalida, useSalidas } from "../hooks/consultas";
 import { aplicarErroresDelServidor } from "../utils/errores";
 import { fecha, hoyIso, moneda } from "../utils/formato";
 import { cantidad, fechaNoFutura, productoId } from "../utils/validacion";
@@ -39,8 +40,10 @@ const columnas = [
 ];
 
 export default function Salidas() {
-  const productos = useProductos();
-  const salidas = useSalidas();
+  const [pagina, setPagina] = useState(1);
+  const salidas = useSalidas(pagina);
+  // El buscador entrega el producto elegido completo: de ahí salen su stock y su unidad.
+  const [producto, setProducto] = useState(null);
   const registrar = useRegistrarSalida();
   const [mensaje, setMensaje] = useState(null);
   const {
@@ -53,7 +56,7 @@ export default function Salidas() {
   } = useForm({ resolver: zodResolver(esquema), defaultValues: valoresIniciales() });
 
   const idElegido = useWatch({ control, name: "producto_id" });
-  const elegido = productos.data?.find((p) => String(p.id) === idElegido);
+  const elegido = producto && String(producto.id) === idElegido ? producto : null;
 
   const enviar = handleSubmit(async (datos) => {
     setMensaje(null);
@@ -65,11 +68,15 @@ export default function Salidas() {
     try {
       const salida = await registrar.mutateAsync(datos);
       reset(valoresIniciales());
+      setPagina(1); // RN-6: la nueva salida aparece primero en la página 1
       setMensaje({
         tipo: "exito",
         texto: `Salida ${salida.codigo} registrada: ${salida.cantidad} ${salida.unidad} por ${moneda(salida.costo_total)}.`,
       });
     } catch (error) {
+      // El stock mostrado estaba desactualizado: se muestra el que informa la API.
+      const disponible = error.detalle?.stock_disponible;
+      if (elegido && disponible !== undefined) setProducto({ ...elegido, stock: disponible });
       const general = aplicarErroresDelServidor(error, setError, CAMPOS);
       if (general) setMensaje({ tipo: "error", texto: general });
     }
@@ -87,10 +94,11 @@ export default function Salidas() {
             <FormField id="producto_id" etiqueta="Producto" error={errors.producto_id?.message}>
               <BuscadorProducto
                 ref={field.ref}
-                productos={productos.data}
-                cargando={productos.isPending}
                 valor={field.value}
-                onCambiar={field.onChange}
+                onCambiar={(id, elegido) => {
+                  field.onChange(id);
+                  setProducto(elegido);
+                }}
                 onBlur={field.onBlur}
               />
             </FormField>
@@ -121,10 +129,11 @@ export default function Salidas() {
       <DataTable
         titulo="Salidas registradas"
         columnas={columnas}
-        filas={salidas.data}
+        filas={salidas.data?.registros}
         cargando={salidas.isPending}
         error={salidas.error}
         mensajeVacio="Aún no hay salidas registradas."
+        pie={<Paginacion datos={salidas.data} onCambiar={setPagina} />}
       />
     </section>
   );

@@ -6,7 +6,7 @@ import { z } from "zod";
 import Alert from "../components/Alert";
 import BuscadorProducto from "../components/BuscadorProducto";
 import FormField from "../components/FormField";
-import { useProductos, useRegistrarFactura } from "../hooks/consultas";
+import { useRegistrarFactura } from "../hooks/consultas";
 import { aplicarErroresDelServidor } from "../utils/errores";
 import { hoyIso, moneda, subtotal, sumaMontos } from "../utils/formato";
 import { cantidad, costoUnitario, fechaNoFutura, productoId, texto } from "../utils/validacion";
@@ -56,7 +56,8 @@ function mensajeDeExito(entradas) {
 }
 
 export default function Entradas() {
-  const productos = useProductos();
+  // Unidad de cada producto elegido en el buscador, por id (la unidad la fija el servidor).
+  const [unidades, setUnidades] = useState({});
   const registrar = useRegistrarFactura();
   const [mensaje, setMensaje] = useState(null);
   const {
@@ -72,7 +73,7 @@ export default function Entradas() {
   const lineas = useWatch({ control, name: "lineas" }) ?? [];
   const subtotales = lineas.map((l) => subtotal(l.cantidad, l.costo_unitario));
   const total = sumaMontos(subtotales);
-  const unidadDe = (id) => productos.data?.find((p) => String(p.id) === id)?.unidad ?? "";
+  const unidadDe = (id) => (id && unidades[id]) || "";
 
   const validarYEnviar = handleSubmit(async (datos) => {
     try {
@@ -152,10 +153,13 @@ export default function Entradas() {
                           >
                             <BuscadorProducto
                               ref={field.ref}
-                              productos={productos.data}
-                              cargando={productos.isPending}
                               valor={field.value}
-                              onCambiar={field.onChange}
+                              onCambiar={(id, producto) => {
+                                field.onChange(id);
+                                if (producto) {
+                                  setUnidades((u) => ({ ...u, [id]: producto.unidad }));
+                                }
+                              }}
                               onBlur={field.onBlur}
                             />
                           </FormField>
