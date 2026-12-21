@@ -37,6 +37,8 @@ extend-exclude = ["migrations"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "N"]
+# Las excepciones de dominio usan nombres en español (StockInsuficiente), sin sufijo "Error".
+ignore = ["N818"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
