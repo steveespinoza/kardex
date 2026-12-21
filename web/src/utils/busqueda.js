@@ -17,12 +17,3 @@ export function normalizar(texto) {
     .replace(MARCAS, "")
     .normalize("NFC");
 }
-
-/** Productos cuyo nombre o código contiene la consulta, en el orden recibido. */
-export function filtrarProductos(productos, consulta) {
-  const buscado = normalizar(consulta);
-  if (!productos || buscado.length < MINIMO_CARACTERES) return [];
-  return productos.filter(
-    (p) => normalizar(p.nombre).includes(buscado) || normalizar(p.codigo).includes(buscado),
-  );
-}

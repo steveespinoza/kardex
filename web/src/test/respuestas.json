@@ -65,43 +65,55 @@
       }
     }
   },
-  "productos": [
-    {
-      "id": 1,
-      "codigo": "P-0001",
-      "nombre": "Arroz",
-      "categoria": "Abarrotes",
-      "categoria_id": 1,
-      "unidad": "kg",
-      "stock": 15,
-      "costo_promedio": "5.50",
-      "valor": "82.50"
-    },
-    {
-      "id": 2,
-      "codigo": "P-0002",
-      "nombre": "Azúcar",
-      "categoria": "Abarrotes",
-      "categoria_id": 1,
-      "unidad": "kg",
-      "stock": 0,
-      "costo_promedio": "0.00",
-      "valor": "0.00"
-    }
-  ],
-  "salidas": [
-    {
-      "id": 1,
-      "codigo": "S-0001",
-      "producto_id": 1,
-      "producto_nombre": "Arroz",
-      "fecha_salida": "2026-12-20",
-      "cantidad": 5,
-      "unidad": "kg",
-      "costo_unitario": "5.50",
-      "costo_total": "27.50"
-    }
-  ],
+  "productos": {
+    "registros": [
+      {
+        "id": 1,
+        "codigo": "P-0001",
+        "nombre": "Arroz",
+        "categoria": "Abarrotes",
+        "categoria_id": 1,
+        "unidad": "kg",
+        "stock": 15,
+        "costo_promedio": "5.50",
+        "valor": "82.50"
+      },
+      {
+        "id": 2,
+        "codigo": "P-0002",
+        "nombre": "Azúcar",
+        "categoria": "Abarrotes",
+        "categoria_id": 1,
+        "unidad": "kg",
+        "stock": 0,
+        "costo_promedio": "0.00",
+        "valor": "0.00"
+      }
+    ],
+    "pagina": 1,
+    "por_pagina": 20,
+    "total": 2,
+    "paginas": 1
+  },
+  "salidas": {
+    "registros": [
+      {
+        "id": 1,
+        "codigo": "S-0001",
+        "producto_id": 1,
+        "producto_nombre": "Arroz",
+        "fecha_salida": "2026-12-20",
+        "cantidad": 5,
+        "unidad": "kg",
+        "costo_unitario": "5.50",
+        "costo_total": "27.50"
+      }
+    ],
+    "pagina": 1,
+    "por_pagina": 20,
+    "total": 1,
+    "paginas": 1
+  },
   "kardex": {
     "producto": {
       "id": 1,
@@ -114,41 +126,47 @@
       "costo_promedio": "5.50",
       "valor": "82.50"
     },
-    "movimientos": [
-      {
-        "codigo": "E-0001",
-        "tipo": "entrada",
-        "fecha": "2026-12-20",
-        "cantidad": 10,
-        "costo_unitario": "5.00",
-        "costo_total": "50.00",
-        "saldo_cantidad": 10,
-        "saldo_costo_promedio": "5.00",
-        "saldo_valor": "50.00"
-      },
-      {
-        "codigo": "E-0002",
-        "tipo": "entrada",
-        "fecha": "2026-12-20",
-        "cantidad": 10,
-        "costo_unitario": "6.00",
-        "costo_total": "60.00",
-        "saldo_cantidad": 20,
-        "saldo_costo_promedio": "5.50",
-        "saldo_valor": "110.00"
-      },
-      {
-        "codigo": "S-0001",
-        "tipo": "salida",
-        "fecha": "2026-12-20",
-        "cantidad": 5,
-        "costo_unitario": "5.50",
-        "costo_total": "27.50",
-        "saldo_cantidad": 15,
-        "saldo_costo_promedio": "5.50",
-        "saldo_valor": "82.50"
-      }
-    ]
+    "movimientos": {
+      "registros": [
+        {
+          "codigo": "E-0001",
+          "tipo": "entrada",
+          "fecha": "2026-12-20",
+          "cantidad": 10,
+          "costo_unitario": "5.00",
+          "costo_total": "50.00",
+          "saldo_cantidad": 10,
+          "saldo_costo_promedio": "5.00",
+          "saldo_valor": "50.00"
+        },
+        {
+          "codigo": "E-0002",
+          "tipo": "entrada",
+          "fecha": "2026-12-20",
+          "cantidad": 10,
+          "costo_unitario": "6.00",
+          "costo_total": "60.00",
+          "saldo_cantidad": 20,
+          "saldo_costo_promedio": "5.50",
+          "saldo_valor": "110.00"
+        },
+        {
+          "codigo": "S-0001",
+          "tipo": "salida",
+          "fecha": "2026-12-20",
+          "cantidad": 5,
+          "costo_unitario": "5.50",
+          "costo_total": "27.50",
+          "saldo_cantidad": 15,
+          "saldo_costo_promedio": "5.50",
+          "saldo_valor": "82.50"
+        }
+      ],
+      "pagina": 1,
+      "por_pagina": 20,
+      "total": 3,
+      "paginas": 1
+    }
   },
   "factura_creada": {
     "entradas": [
@@ -254,6 +272,36 @@
       "detalle": {
         "campos": {
           "categoria_id": "Elige una categoría de la lista"
+        }
+      }
+    }
+  },
+  "productos_busqueda": {
+    "registros": [
+      {
+        "id": 1,
+        "codigo": "P-0001",
+        "nombre": "Arroz",
+        "categoria": "Abarrotes",
+        "categoria_id": 1,
+        "unidad": "kg",
+        "stock": 15,
+        "costo_promedio": "5.50",
+        "valor": "82.50"
+      }
+    ],
+    "pagina": 1,
+    "por_pagina": 20,
+    "total": 1,
+    "paginas": 1
+  },
+  "error_pagina_invalida": {
+    "error": {
+      "codigo": "VALIDACION",
+      "mensaje": "Hay datos inválidos en la solicitud.",
+      "detalle": {
+        "campos": {
+          "pagina": "Debe ser mayor que 0"
         }
       }
     }

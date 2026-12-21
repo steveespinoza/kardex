@@ -8,7 +8,9 @@ Sistema web de control de inventario (kardex) para una tienda. Registra producto
 - **Entradas por factura:** el proveedor, el n.º de factura y la fecha de compra se escriben una vez y debajo se agregan hasta 50 productos (cantidad entera y costo unitario en soles sin IGV). Cada producto se guarda como una entrada con su propio código; se registran todas o ninguna.
 - **Salidas:** código automático, producto, fecha de salida y cantidad. Una salida que supere el stock disponible se rechaza.
 - **Kardex:** movimientos por producto con saldos en cantidad, costo promedio y valor.
-- **Buscador de productos:** en Entradas, Salidas y Kardex el producto se busca escribiendo al menos 3 caracteres de su nombre o código, sin distinguir mayúsculas ni tildes.
+- **Buscador de productos:** en Entradas, Salidas y Kardex el producto se busca escribiendo al menos 3 caracteres de su nombre o código, sin distinguir mayúsculas ni tildes. Busca entre todos los productos y muestra hasta 20 sugerencias.
+- **Paginación:** Productos, Salidas y Kardex se muestran de 20 en 20, con botones «Anterior» y «Siguiente».
+- **Datos de prueba:** `flask --app wsgi poblar --confirmar` reemplaza el inventario por 40 productos, 100 entradas y 100 salidas.
 
 ## Stack
 
@@ -91,20 +93,20 @@ flask --app wsgi run              # API en http://localhost:5000
 | Cobertura | `pytest --cov=app --cov-report=term-missing` |
 | Formato y lint | `ruff format . && ruff check .` |
 | Nueva migración | `flask --app wsgi db migrate -m "descripcion"` (revisarla a mano antes de aplicarla) |
+| Cargar datos de prueba | `flask --app wsgi poblar --confirmar` (**borra** productos, entradas y salidas de la base de `DATABASE_URL`; sin `--confirmar` no hace nada) |
 
 ### Endpoints
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET / POST | `/api/productos` | Lista con stock, costo promedio y valor / crea un producto (`nombre`, `categoria_id`, `unidad`) |
+| GET / POST | `/api/productos?pagina=N&q=texto` | Página de productos con stock, costo promedio y valor; con `q`, solo los que tienen el texto en el nombre o el código / crea un producto (`nombre`, `categoria_id`, `unidad`) |
 | GET | `/api/unidades` | Las 10 unidades permitidas, en su orden |
 | GET | `/api/categorias` | Categorías en orden alfabético (solo lectura) |
-| GET / POST | `/api/entradas` | Lista / registra una compra de un producto |
 | POST | `/api/entradas/factura` | Registra una factura: una entrada por línea, todas o ninguna |
-| GET / POST | `/api/salidas` | Lista / registra un retiro (409 si supera el stock) |
-| GET | `/api/kardex/<producto_id>` | Movimientos del producto con sus saldos, en orden de registro |
+| GET / POST | `/api/salidas?pagina=N` | Página de salidas, la más reciente primero / registra un retiro (409 si supera el stock) |
+| GET | `/api/kardex/<producto_id>?pagina=N` | Producto con su saldo actual y una página de sus movimientos, en orden de registro |
 
-Los montos viajan como texto con 2 decimales (`"27.50"`) y los errores tienen siempre la forma `{"error": {"codigo", "mensaje", "detalle"}}`.
+Las listas se entregan de 20 en 20 con el formato `{"registros", "pagina", "por_pagina", "total", "paginas"}`; una página fuera de rango devuelve `registros: []` con el total real. Los montos viajan como texto con 2 decimales (`"27.50"`) y los errores tienen siempre la forma `{"error": {"codigo", "mensaje", "detalle"}}`.
 
 ## Desarrollo de la web
 

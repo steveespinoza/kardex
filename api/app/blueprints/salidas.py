@@ -1,6 +1,6 @@
 from flask import Blueprint, request
 
-from app.schemas import SalidaNueva, salida_a_dict
+from app.schemas import ParametrosLista, SalidaNueva, pagina_a_dict, salida_a_dict
 from app.services import consultas, inventario
 
 bp = Blueprint("salidas", __name__, url_prefix="/api/salidas")
@@ -8,7 +8,9 @@ bp = Blueprint("salidas", __name__, url_prefix="/api/salidas")
 
 @bp.get("")
 def listar():
-    return [salida_a_dict(s, m) for s, m in consultas.listar_salidas()]
+    params = ParametrosLista.model_validate(request.args.to_dict())
+    pagina = consultas.listar_salidas(params.pagina)
+    return pagina_a_dict(pagina, lambda fila: salida_a_dict(*fila))
 
 
 @bp.post("")

@@ -187,26 +187,6 @@ def _agregar_entrada(
     return entrada
 
 
-def registrar_entrada(
-    producto_id: int,
-    proveedor: str,
-    nro_factura: str,
-    fecha_compra: date,
-    cantidad: int,
-    costo_unitario: Decimal,
-) -> Entrada:
-    with _transaccion():
-        producto = _bloquear_producto(producto_id)
-        entrada = _agregar_entrada(
-            producto,
-            proveedor,
-            nro_factura,
-            fecha_compra,
-            LineaEntrada(producto_id, cantidad, costo_unitario),
-        )
-    return entrada
-
-
 def _repetidos(lineas: list[LineaEntrada]) -> list[str]:
     vistos: set[int] = set()
     campos = []

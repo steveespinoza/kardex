@@ -2,6 +2,7 @@ import { screen, within } from "@testing-library/react";
 
 import { respuestas, responder } from "../test/manejadores";
 import { renderizar } from "../test/renderizar";
+import { productosDePrueba } from "../test/generar";
 import { servidor } from "../test/servidor";
 import Productos from "./Productos";
 
@@ -170,4 +171,55 @@ test("muestra junto al campo la categoría que la API no encuentra (CA-6 de 004)
   expect(screen.getByLabelText("Categoría")).toHaveAccessibleDescription(
     "Elige una categoría de la lista",
   );
+});
+
+// --- Paginación (spec 005) ---------------------------------------------------------------
+
+const navegacion = () => screen.getByRole("navigation", { name: "Paginación" });
+const nombresEnTabla = () =>
+  screen
+    .getAllByRole("row")
+    .slice(1)
+    .map((f) => within(f).getAllByRole("cell")[1].textContent);
+
+test("muestra 20 productos por página y avanza hasta la última (CA-1, CA-2, CA-3)", async () => {
+  servidor.use(responder.productos(productosDePrueba(45)));
+  const { usuario } = renderizar(<Productos />);
+
+  await screen.findByRole("cell", { name: "Producto 01" });
+  expect(nombresEnTabla()).toHaveLength(20);
+  expect(navegacion()).toHaveTextContent("Página 1 de 3 · 45 registros");
+  expect(screen.getByRole("button", { name: "Anterior" })).toBeDisabled();
+
+  await usuario.click(screen.getByRole("button", { name: "Siguiente" }));
+  await usuario.click(await screen.findByRole("button", { name: "Siguiente" }));
+  await screen.findByRole("cell", { name: "Producto 45" });
+  expect(nombresEnTabla()).toEqual([41, 42, 43, 44, 45].map((n) => `Producto ${n}`));
+  expect(navegacion()).toHaveTextContent("Página 3 de 3 · 45 registros");
+  expect(screen.getByRole("button", { name: "Siguiente" })).toBeDisabled();
+});
+
+test("con pocos productos no muestra la paginación (RN-4)", async () => {
+  servidor.use(responder.productos());
+  renderizar(<Productos />);
+  await screen.findByRole("cell", { name: "Arroz" });
+  expect(screen.queryByRole("navigation", { name: "Paginación" })).not.toBeInTheDocument();
+});
+
+test("al crear un producto vuelve a la página 1 (CA-7 · RN-6)", async () => {
+  servidor.use(
+    responder.productos(productosDePrueba(45)),
+    ...listas(),
+    responder.post("/api/productos", respuestas.producto_creado, 201),
+  );
+  const { usuario } = renderizar(<Productos />);
+  await usuario.click(await screen.findByRole("button", { name: "Siguiente" }));
+  await screen.findByRole("cell", { name: "Producto 21" });
+
+  await abrirFormulario(usuario);
+  await completar(usuario, { nombre: "Arroz" });
+  await usuario.click(screen.getByRole("button", { name: "Registrar producto" }));
+
+  expect(await screen.findByRole("cell", { name: "Producto 01" })).toBeInTheDocument();
+  expect(navegacion()).toHaveTextContent("Página 1 de 3");
 });

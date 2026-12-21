@@ -1,4 +1,4 @@
-from tests.integracion.ayudas import crear_producto, entrada, error, salida
+from tests.integracion.ayudas import crear_producto, entrada, error, movimientos, salida
 
 
 def test_kardex_lista_movimientos_con_saldos(client):
@@ -21,7 +21,7 @@ def test_kardex_lista_movimientos_con_saldos(client):
             m["saldo_costo_promedio"],
             m["saldo_valor"],
         )
-        for m in kardex["movimientos"]
+        for m in kardex["movimientos"]["registros"]
     ]
     assert filas == [
         ("E-0001", "entrada", 10, "5.00", "50.00", 10, "5.00", "50.00"),
@@ -36,17 +36,17 @@ def test_orden_de_registro_no_por_fecha(client):
     entrada(client, arroz["id"], 10, "5.00", fecha_compra="2026-12-20")
     entrada(client, arroz["id"], 10, "6.00", fecha_compra="2026-12-15")
 
-    movimientos = client.get(f"/api/kardex/{arroz['id']}").get_json()["movimientos"]
-    assert [(m["codigo"], m["fecha"]) for m in movimientos] == [
+    movs = movimientos(client, arroz["id"])
+    assert [(m["codigo"], m["fecha"]) for m in movs] == [
         ("E-0001", "2026-12-20"),
         ("E-0002", "2026-12-15"),
     ]
-    assert movimientos[1]["saldo_costo_promedio"] == "5.50"
+    assert movs[1]["saldo_costo_promedio"] == "5.50"
 
 
 def test_kardex_de_producto_sin_movimientos(client):
     arroz = crear_producto(client)
-    assert client.get(f"/api/kardex/{arroz['id']}").get_json()["movimientos"] == []
+    assert movimientos(client, arroz["id"]) == []
 
 
 def test_producto_inexistente_404(client):

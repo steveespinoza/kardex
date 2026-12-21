@@ -55,7 +55,7 @@ describe("VITE_API_URL", () => {
       );
       const { listarProductos } = await import("./productos");
       await listarProductos();
-      expect(pedida).toBe("https://kardex-api.onrender.com/api/productos");
+      expect(pedida).toBe("https://kardex-api.onrender.com/api/productos?pagina=1");
     },
   );
 });

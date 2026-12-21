@@ -1,6 +1,6 @@
 import threading
 
-from tests.integracion.ayudas import crear_producto, entrada, salida
+from tests.integracion.ayudas import crear_producto, entrada, movimientos, salida
 
 
 def test_salidas_simultaneas(app, client):
@@ -24,6 +24,6 @@ def test_salidas_simultaneas(app, client):
 
     assert sorted(estados.values()) == [201, 409]
     aceptada = next(c for c, estado in estados.items() if estado == 201)
-    movimientos = client.get(f"/api/kardex/{arroz['id']}").get_json()["movimientos"]
-    assert len(movimientos) == 2
-    assert movimientos[-1]["saldo_cantidad"] == 10 - aceptada
+    movs = movimientos(client, arroz["id"])
+    assert len(movs) == 2
+    assert movs[-1]["saldo_cantidad"] == 10 - aceptada
