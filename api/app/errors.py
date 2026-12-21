@@ -76,6 +76,28 @@ class StockInsuficiente(ErrorNegocio):
         )
 
 
+class AsistenteNoDisponible(ErrorNegocio):
+    """El servicio de IA no responde, no está configurado o rechazó la credencial (RN-13)."""
+
+    status = 503
+    codigo = "ASISTENTE_NO_DISPONIBLE"
+
+    def __init__(self):
+        super().__init__(
+            "El asistente no está disponible en este momento. Intenta de nuevo más tarde."
+        )
+
+
+class AsistenteSinRespuesta(ErrorNegocio):
+    """El modelo no dio una respuesta utilizable para esta pregunta (RN-13)."""
+
+    status = 422
+    codigo = "ASISTENTE_SIN_RESPUESTA"
+
+    def __init__(self):
+        super().__init__("El asistente no pudo responder esa pregunta. Intenta reformularla.")
+
+
 _MENSAJES_VALIDACION = {
     "missing": "Campo obligatorio",
     "extra_forbidden": "Campo no permitido",
@@ -97,7 +119,6 @@ _MENSAJES_VALIDACION = {
     "date_from_datetime_inexact": "Fecha inválida (AAAA-MM-DD)",
     "model_type": "Se esperaba un objeto JSON",
     "list_type": "Se esperaba una lista",
-    "literal_error": "Elige una unidad de la lista",
 }
 
 
@@ -109,6 +130,10 @@ def _mensaje_campo(error: dict[str, Any]) -> str:
         return "Agrega al menos un producto"
     if tipo == "too_long":
         return f"Máximo {error['ctx']['max_length']} productos por factura"
+    if tipo == "literal_error":
+        return (
+            "Elige una unidad de la lista" if error["loc"][-1] == "unidad" else "Valor no permitido"
+        )
     if tipo == "value_error":
         return str(error["ctx"]["error"])
     return _MENSAJES_VALIDACION.get(tipo, error["msg"])

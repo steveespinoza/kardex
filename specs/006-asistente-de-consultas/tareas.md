@@ -18,7 +18,7 @@ Cada tarea es pequeña y verificable, y se entrega en un commit con `Tarea: TNNN
   - `buscar_movimientos` filtra por fechas, proveedor y factura.
   - `resumen_inventario` devuelve los productos sin stock y los totales.
   - Las herramientas devuelven error ante un id inexistente o parámetros inválidos.
-- [ ] **T011** Crear `api/tests/integracion/test_asistente.py`, con un cliente falso de Claude y estos casos (CA-9, CA-11, CA-14, CA-15, CA-17, CA-18; RN-2, RN-6, RN-7, RN-13, RN-17):
+- [x] **T011** Crear `api/tests/integracion/test_asistente.py`, con un cliente falso de Claude y estos casos (CA-9, CA-11, CA-14, CA-15, CA-17, CA-18; RN-2, RN-6, RN-7, RN-13, RN-17):
   - Ciclo de herramientas.
   - Validación de la conversación.
   - Errores del SDK convertidos en 503.
@@ -30,7 +30,7 @@ Cada tarea es pequeña y verificable, y se entrega en un commit con `Tarea: TNNN
 ## Fase 3: Implementación de la API
 
 - [x] **T020** Agregar a `services/consultas.py` las funciones `buscar_entradas` y `resumen_inventario`, y los filtros de fecha de `listar_salidas`. Crear `services/asistente_herramientas.py` con las cuatro herramientas y sus definiciones `strict`. *Verificable:* pasa T010 y sigue pasando `test_paginacion.py`.
-- [ ] **T021** Agregar los errores `AsistenteNoDisponible` y `AsistenteSinRespuesta`, el esquema de la conversación, `services/asistente.py` (instrucciones y ciclo manual de hasta 6 rondas), `blueprints/asistente.py` y la creación del cliente en `create_app`. *Verificable:* pasa T011 y toda la suite de la API con `ruff` limpio.
+- [x] **T021** Agregar los errores `AsistenteNoDisponible` y `AsistenteSinRespuesta`, el esquema de la conversación, `services/asistente.py` (instrucciones y ciclo manual de hasta 6 rondas), `blueprints/asistente.py` y la creación del cliente en `create_app`. *Verificable:* pasa T011 y toda la suite de la API con `ruff` limpio.
 
 ## Fase 4: Interfaz web
 

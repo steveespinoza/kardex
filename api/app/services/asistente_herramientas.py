@@ -198,7 +198,8 @@ def ejecutar(nombre: str, parametros: dict[str, Any]) -> str:
         resultado = funcion(esquema.model_validate(parametros))
     except ValidationError as exc:
         detalle = "; ".join(
-            f"{'.'.join(str(p) for p in e['loc']) or 'parámetros'}: {e['msg']}" for e in exc.errors()
+            f"{'.'.join(str(p) for p in e['loc']) or 'parámetros'}: {e['msg']}"
+            for e in exc.errors()
         )
         raise ErrorHerramienta(f"Parámetros inválidos: {detalle}") from exc
     except ErrorNegocio as exc:

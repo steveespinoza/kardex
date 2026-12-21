@@ -86,9 +86,7 @@ def listar_productos(pagina: int = 1, q: str | None = None) -> Pagina:
     return Pagina(registros, pagina, total)
 
 
-def listar_salidas(
-    pagina: int = 1, desde: date | None = None, hasta: date | None = None
-) -> Pagina:
+def listar_salidas(pagina: int = 1, desde: date | None = None, hasta: date | None = None) -> Pagina:
     """Salidas de la más reciente a la más antigua, con el movimiento que fija su costo.
 
     `desde` y `hasta` (incluidos) filtran por fecha de salida (spec 006, RN-10).
