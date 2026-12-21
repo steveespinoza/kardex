@@ -20,10 +20,11 @@ Una factura de compra suele traer varios productos. Hoy cada producto se registr
 2. **RN-2 Una entrada por producto.** Cada línea de la lista (producto, cantidad y costo unitario) se guarda como una entrada independiente, con su propio código `E-NNNN` y su propio movimiento en el kardex. Se mantiene RN-3 de 001 (un producto por movimiento).
 3. **RN-3 Reglas por línea.** Cada línea cumple las reglas de la spec 001: producto existente, cantidad entera mayor que cero (RN-4), costo unitario mayor que cero con hasta 2 decimales (RN-5), unidad automática (RN-7) y subtotal calculado (RN-6). El promedio ponderado se aplica a cada entrada (RN-8).
 4. **RN-4 Al menos una línea.** No se puede registrar una factura sin productos.
-5. **RN-5 Todo o nada.** *(Pendiente de confirmar, pregunta 1.)* Si alguna línea es inválida, no se guarda ninguna entrada de la factura y se indica qué línea falla.
-6. **RN-6 Producto repetido.** *(Pendiente de confirmar, pregunta 2.)* Un mismo producto no puede aparecer dos veces en la misma factura.
+5. **RN-5 Todo o nada.** Si alguna línea es inválida, no se guarda ninguna entrada de la factura y se indica qué línea falla.
+6. **RN-6 Producto repetido.** Un mismo producto no puede aparecer dos veces en la misma factura; si ocurre, se rechaza la factura completa.
 7. **RN-7 Orden de registro.** Las entradas de una factura se registran en el orden de la lista; sus códigos son consecutivos en ese orden (RN-13 de 001).
 8. **RN-8 Total de la factura.** El total es la suma de los subtotales de las líneas; solo se muestra, no se guarda.
+9. **RN-9 Límite de líneas.** Una factura tiene como máximo 50 productos.
 
 ## Datos
 
@@ -54,10 +55,11 @@ Cada entrada guardada tiene los mismos campos que en la spec 001; no cambia la f
 - [ ] **CA-3** Dado una línea con cantidad 10 y costo 5.50, cuando la completo, entonces su subtotal muestra S/ 55.00; y con otra línea de 4 × 3.25, el total de la factura muestra S/ 68.00.
 - [ ] **CA-4** Dado "Arroz" (stock 0) y "Azúcar" (stock 0), cuando registro la factura "F001-123" de "Distribuidora Sur" con fecha de hoy, Arroz 10 × 5.00 y Azúcar 4 × 3.25, entonces se crean dos entradas con códigos consecutivos, ambas con ese proveedor, factura y fecha; Arroz queda con stock 10 y promedio 5.00, y Azúcar con stock 4 y promedio 3.25.
 - [ ] **CA-5** Dado una factura registrada con éxito, cuando termina el guardado, entonces se muestra un mensaje con los códigos creados y el formulario vuelve a quedar vacío con una sola línea.
-- [ ] **CA-6** Dado una factura con dos líneas donde la segunda tiene cantidad 0, cuando intento registrarla, entonces no se guarda ninguna entrada y el error se muestra junto al campo de esa línea. *(Depende de la pregunta 1.)*
-- [ ] **CA-7** Dado una factura con "Arroz" en dos líneas, cuando intento registrarla, entonces se rechaza indicando el producto repetido. *(Depende de la pregunta 2.)*
+- [ ] **CA-6** Dado una factura con dos líneas donde la segunda tiene cantidad 0, cuando intento registrarla, entonces no se guarda ninguna entrada y el error se muestra junto al campo de esa línea.
+- [ ] **CA-7** Dado una factura con "Arroz" en dos líneas, cuando intento registrarla, entonces se rechaza indicando el producto repetido.
 - [ ] **CA-8** Dado una factura sin proveedor o con fecha posterior a hoy, cuando intento registrarla, entonces se rechaza y el error aparece junto al campo de la cabecera.
 - [ ] **CA-9** Dado el kardex de "Arroz" después de CA-4, cuando lo consulto, entonces muestra la entrada con la factura "F001-123" igual que cualquier otra entrada.
+- [ ] **CA-10** Dado una factura con 50 líneas, cuando intento agregar otra, entonces no se permite; y si la API recibe 51 líneas, la rechaza sin guardar nada.
 
 ## Fuera de alcance
 
@@ -69,6 +71,8 @@ Cada entrada guardada tiene los mismos campos que en la spec 001; no cambia la f
 
 ## Preguntas abiertas
 
-1. **¿Todo o nada?** Si una línea falla (por ejemplo, cantidad inválida), ¿no se guarda ninguna (recomendado: evita facturas registradas a medias) o se guardan las válidas?
-2. **¿Producto repetido en la misma factura?** ¿Se rechaza (recomendado: suele ser un error de digitación) o se permite como dos entradas?
-3. **¿Límite de líneas?** Propuesta: hasta 50 productos por factura, para evitar envíos enormes. ¿Te parece?
+Ninguna. Resueltas el 2026-12-21:
+
+1. Si una línea falla → no se guarda ninguna entrada (RN-5).
+2. Producto repetido en la factura → se rechaza (RN-6).
+3. Límite → 50 productos por factura (RN-9).
