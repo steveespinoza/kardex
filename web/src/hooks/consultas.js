@@ -44,5 +44,18 @@ export const useCrearProducto = () => useRegistro(crearProducto, [claves.product
 export const useRegistrarEntrada = () =>
   useRegistro(registrarEntrada, [claves.productos, claves.entradas, ["kardex"]]);
 
-export const useRegistrarSalida = () =>
-  useRegistro(registrarSalida, [claves.productos, claves.salidas, ["kardex"]]);
+export function useRegistrarSalida() {
+  const cliente = useQueryClient();
+  const registro = useRegistro(registrarSalida, [claves.productos, claves.salidas, ["kardex"]]);
+  return {
+    ...registro,
+    mutateAsync: (datos) =>
+      registro.mutateAsync(datos).catch((error) => {
+        // Si la API rechaza por stock, el stock mostrado estaba desactualizado: se vuelve a pedir.
+        if (error.codigo === "STOCK_INSUFICIENTE") {
+          cliente.invalidateQueries({ queryKey: claves.productos });
+        }
+        throw error;
+      }),
+  };
+}
