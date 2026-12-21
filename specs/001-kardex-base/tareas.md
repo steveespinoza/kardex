@@ -45,7 +45,7 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 
 ## Fase 5: Interfaz web
 
-- [ ] **T040** Crear `web/` con Vite + React (JSX), React Router, TanStack Query, React Hook Form, Zod, ESLint, Prettier, Vitest, Testing Library y MSW. *Verificable:* `npm run lint`, `npm test` y `npm run build` terminan sin errores.
+- [x] **T040** Crear `web/` con Vite + React (JSX), React Router, TanStack Query, React Hook Form, Zod, ESLint, Prettier, Vitest, Testing Library y MSW. *Verificable:* `npm run lint`, `npm test` y `npm run build` terminan sin errores.
 - [ ] **T041** [P] Crear `web/src/utils/formato.js` (moneda `es-PE`/`PEN` y fecha `dd/mm/aaaa`) con sus pruebas (RN-12).
 - [ ] **T042** [P] Crear `web/src/api/client.js` (`ErrorApi` a partir del formato de error de la API) y los módulos `productos.js`, `entradas.js`, `salidas.js`, `kardex.js`, con los manejadores MSW basados en respuestas reales de la API.
 - [ ] **T043** Crear los componentes `DataTable`, `FormField`, `Alert` y `Moneda`, con estados de carga, vacío y error, siguiendo la guía de diseño.
