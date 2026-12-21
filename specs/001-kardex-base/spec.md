@@ -95,8 +95,8 @@ Una fila por movimiento con: fecha, código, tipo (entrada o salida); cantidad, 
 - [x] **CA-18** Dado el formulario de entrada o salida, cuando ingreso una fecha posterior a hoy, entonces se rechaza.
 - [x] **CA-19** Dado una entrada con factura "F001-123" del proveedor "Distribuidora Sur", cuando registro otra entrada con la misma factura y proveedor para otro producto, entonces se acepta.
 - [x] **CA-20** Dado "Arroz" con una entrada registrada hoy con fecha 2026-12-20, cuando registro después otra entrada con fecha 2026-12-15, entonces el kardex la muestra después de la primera y su saldo se calcula sobre el saldo vigente al registrarla.
-- [ ] **CA-21** Dado los productos "zeta", "Azúcar", "arroz" y "Ácido", cuando consulto la lista de productos, entonces aparecen en orden alfabético por nombre sin distinguir mayúsculas ni tildes: "Ácido", "arroz", "Azúcar", "zeta". *(Agregado el 2026-12-21.)*
-- [ ] **CA-22** Dado la pantalla de Productos, cuando pulso "Nuevo producto", entonces el formulario se abre en una ventana modal; al registrar con éxito la ventana se cierra y se muestra la confirmación, y si hay errores la ventana sigue abierta con lo escrito. La ventana se cierra también con "Cancelar" o la tecla Esc. *(Agregado el 2026-12-21.)*
+- [x] **CA-21** Dado los productos "zeta", "Azúcar", "arroz" y "Ácido", cuando consulto la lista de productos, entonces aparecen en orden alfabético por nombre sin distinguir mayúsculas ni tildes: "Ácido", "arroz", "Azúcar", "zeta". *(Agregado el 2026-12-21.)*
+- [x] **CA-22** Dado la pantalla de Productos, cuando pulso "Nuevo producto", entonces el formulario se abre en una ventana modal; al registrar con éxito la ventana se cierra y se muestra la confirmación, y si hay errores la ventana sigue abierta con lo escrito. La ventana se cierra también con "Cancelar" o la tecla Esc. *(Agregado el 2026-12-21.)*
 
 ## Fuera de alcance
 
