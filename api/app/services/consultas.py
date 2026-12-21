@@ -8,9 +8,12 @@ from app.extensions import db
 from app.models import Entrada, Movimiento, Producto, Salida
 from app.services.inventario import Saldo, saldo_desde_movimiento
 
+# Colación ICU: ordena sin distinguir mayúsculas ni tildes ("Ácido" antes que "arroz").
+ORDEN_ALFABETICO = "und-x-icu"
+
 
 def listar_productos() -> list[tuple[Producto, Saldo]]:
-    """Productos con su saldo actual, en una sola consulta (último movimiento por producto)."""
+    """Productos en orden alfabético con su saldo actual (último movimiento por producto)."""
     ultimo = (
         select(Movimiento)
         .where(Movimiento.producto_id == Producto.id)
@@ -22,7 +25,7 @@ def listar_productos() -> list[tuple[Producto, Saldo]]:
     filas = db.session.execute(
         select(Producto, ultimo_movimiento)
         .outerjoin(ultimo_movimiento, true())
-        .order_by(Producto.id)
+        .order_by(Producto.nombre.collate(ORDEN_ALFABETICO), Producto.id)
     ).all()
     return [(producto, saldo_desde_movimiento(mov)) for producto, mov in filas]
 
