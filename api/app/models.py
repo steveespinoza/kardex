@@ -15,18 +15,43 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.catalogos import UNIDADES
 from app.extensions import db
+
+
+class Categoria(db.Model):
+    """Categorías de producto. Solo se agregan por SQL (spec 004, RN-4)."""
+
+    __tablename__ = "categoria"
+    __table_args__ = (
+        CheckConstraint(
+            '(nombre COLLATE "C") = btrim(nombre COLLATE "C") AND nombre <> \'\'',
+            name="ck_categoria_nombre",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    # Colación sin_tildes: el nombre es único sin distinguir mayúsculas ni tildes (RN-6).
+    nombre: Mapped[str] = mapped_column(String(60, collation="sin_tildes"), unique=True)
 
 
 class Producto(db.Model):
     __tablename__ = "producto"
+    __table_args__ = (
+        CheckConstraint(
+            f"unidad IN ({', '.join(repr(u) for u in UNIDADES)})", name="ck_producto_unidad"
+        ),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     codigo: Mapped[str] = mapped_column(String(12), unique=True)
     nombre: Mapped[str] = mapped_column(String(120))
-    categoria: Mapped[str] = mapped_column(String(60))
+    categoria_id: Mapped[int] = mapped_column(ForeignKey("categoria.id", ondelete="RESTRICT"))
     unidad: Mapped[str] = mapped_column(String(20))
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    # Join interno: la categoría es obligatoria. El FOR UPDATE de inventario bloquea solo producto.
+    categoria: Mapped[Categoria] = relationship(lazy="joined", innerjoin=True)
 
 
 # RN-15: nombre único sin distinguir mayúsculas (los espacios extremos se quitan al guardar).

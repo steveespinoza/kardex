@@ -5,11 +5,17 @@ from sqlalchemy.orm import joinedload
 
 from app.errors import ProductoNoEncontrado
 from app.extensions import db
-from app.models import Entrada, Movimiento, Producto, Salida
+from app.models import Categoria, Entrada, Movimiento, Producto, Salida
 from app.services.inventario import Saldo, saldo_desde_movimiento
 
 # Colación ICU: ordena sin distinguir mayúsculas ni tildes ("Ácido" antes que "arroz").
 ORDEN_ALFABETICO = "und-x-icu"
+
+
+def listar_categorias() -> list[Categoria]:
+    """Categorías en orden alfabético, con el mismo criterio que los productos (RN-7)."""
+    consulta = select(Categoria).order_by(Categoria.nombre.collate(ORDEN_ALFABETICO), Categoria.id)
+    return list(db.session.scalars(consulta))
 
 
 def listar_productos() -> list[tuple[Producto, Saldo]]:

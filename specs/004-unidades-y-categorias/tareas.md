@@ -13,7 +13,7 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 
 ## Fase 2: Implementación de la API
 
-- [ ] **T010** Agregar la migración `0002_unidades_y_categorias` (colación, tabla `categoria` con carga inicial, `producto.categoria_id`, `CHECK` de unidad), el modelo `Categoria`, `catalogos.UNIDADES`, los cambios en `schemas.py`, `errors.py` y `crear_producto`, `listar_categorias`, el blueprint de catálogos y el fixture `bd_limpia` que conserva las categorías iniciales. *Verificable:* pasan T001 y toda la suite anterior; `downgrade` y `upgrade` funcionan con productos previos (RN-1 a RN-9).
+- [x] **T010** Agregar la migración `0002_unidades_y_categorias` (colación, tabla `categoria` con carga inicial, `producto.categoria_id`, `CHECK` de unidad), el modelo `Categoria`, `catalogos.UNIDADES`, los cambios en `schemas.py`, `errors.py` y `crear_producto`, `listar_categorias`, el blueprint de catálogos y el fixture `bd_limpia` que conserva las categorías iniciales. *Verificable:* pasan T001 y toda la suite anterior; `downgrade` y `upgrade` funcionan con productos previos (RN-1 a RN-9).
 
 ## Fase 3: Interfaz web
 
