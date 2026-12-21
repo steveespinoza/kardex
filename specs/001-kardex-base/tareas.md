@@ -16,7 +16,7 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 - [x] **T002** [P] Crear `api/.env.example` con `DATABASE_URL`, `TEST_DATABASE_URL`, `APP_TIMEZONE` y `CORS_ORIGINS`, y `docker-compose.yml` con un servicio `db` local opcional. Desarrollo y pruebas usan PostgreSQL gestionado en Neon (rama `main` para desarrollo y rama `test` para pruebas), con conexión sin pooling para que funcionen los bloqueos. *Verificable:* la API se conecta con la URL de `api/.env`.
 - [x] **T003** Crear `api/app/__init__.py` (`create_app`), `config.py`, `extensions.py` y `api/wsgi.py`. *Verificable:* `flask --app wsgi routes` arranca sin errores.
 - [x] **T004** Crear `api/app/errors.py` con `ErrorNegocio`, `StockInsuficiente`, `NombreDuplicado`, `ProductoNoEncontrado` y los manejadores que responden el formato único `{"error": {"codigo", "mensaje", "detalle"}}`, incluido el de errores de validación (400) y 404 genérico.
-- [ ] **T005** Crear `api/tests/conftest.py` con fixtures `app`, `client` y `db` contra `TEST_DATABASE_URL`, con cada prueba dentro de una transacción revertida, y un fixture `hoy` que fija la fecha actual. *Verificable:* `pytest` ejecuta 0 pruebas sin errores.
+- [x] **T005** Crear `api/tests/conftest.py` (fixture `hoy` que fija la fecha actual) y `api/tests/integracion/conftest.py` con fixtures `app` y `client` contra `TEST_DATABASE_URL`, aplicando las migraciones y vaciando tablas y secuencias antes de cada prueba. *Verificable:* `pytest` ejecuta 0 pruebas sin errores.
 
 ## Fase 2: Modelo de datos
 
