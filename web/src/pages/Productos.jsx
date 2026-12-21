@@ -6,6 +6,7 @@ import { z } from "zod";
 import Alert from "../components/Alert";
 import DataTable from "../components/DataTable";
 import FormField from "../components/FormField";
+import Modal from "../components/Modal";
 import Moneda from "../components/Moneda";
 import { useCrearProducto, useProductos } from "../hooks/consultas";
 import { aplicarErroresDelServidor } from "../utils/errores";
@@ -33,6 +34,8 @@ export default function Productos() {
   const productos = useProductos();
   const crear = useCrearProducto();
   const [mensaje, setMensaje] = useState(null);
+  const [errorGeneral, setErrorGeneral] = useState(null);
+  const [abierto, setAbierto] = useState(false);
   const {
     register,
     handleSubmit,
@@ -44,15 +47,21 @@ export default function Productos() {
     defaultValues: { nombre: "", categoria: "", unidad: "" },
   });
 
-  const enviar = handleSubmit(async (datos) => {
+  function abrir() {
+    reset();
+    setErrorGeneral(null);
     setMensaje(null);
+    setAbierto(true);
+  }
+
+  const enviar = handleSubmit(async (datos) => {
+    setErrorGeneral(null);
     try {
       const producto = await crear.mutateAsync(datos);
-      reset();
+      setAbierto(false);
       setMensaje({ tipo: "exito", texto: `Producto ${producto.codigo} registrado.` });
     } catch (error) {
-      const general = aplicarErroresDelServidor(error, setError, CAMPOS);
-      if (general) setMensaje({ tipo: "error", texto: general });
+      setErrorGeneral(aplicarErroresDelServidor(error, setError, CAMPOS));
     }
   });
 
@@ -60,32 +69,49 @@ export default function Productos() {
     <section>
       <h2>Productos</h2>
       <Alert tipo={mensaje?.tipo}>{mensaje?.texto}</Alert>
-      <form className="formulario" onSubmit={enviar} noValidate>
-        <FormField id="nombre" etiqueta="Nombre" error={errors.nombre?.message}>
-          <input {...register("nombre")} autoComplete="off" />
-        </FormField>
-        <FormField id="categoria" etiqueta="Categoría" error={errors.categoria?.message}>
-          <input {...register("categoria")} autoComplete="off" />
-        </FormField>
-        <FormField
-          id="unidad"
-          etiqueta="Unidad"
-          error={errors.unidad?.message}
-          ayuda="kg, caja, und…"
-        >
-          <input {...register("unidad")} autoComplete="off" />
-        </FormField>
-        <button className="boton" type="submit" disabled={crear.isPending}>
-          Registrar producto
+      <div className="barra-acciones">
+        <button className="boton" type="button" onClick={abrir}>
+          Nuevo producto
         </button>
-      </form>
+      </div>
+      <Modal abierto={abierto} titulo="Nuevo producto" onCerrar={() => setAbierto(false)}>
+        <Alert tipo="error">{errorGeneral}</Alert>
+        <form className="formulario" onSubmit={enviar} noValidate>
+          <FormField id="nombre" etiqueta="Nombre" error={errors.nombre?.message}>
+            <input {...register("nombre")} autoComplete="off" />
+          </FormField>
+          <FormField id="categoria" etiqueta="Categoría" error={errors.categoria?.message}>
+            <input {...register("categoria")} autoComplete="off" />
+          </FormField>
+          <FormField
+            id="unidad"
+            etiqueta="Unidad"
+            error={errors.unidad?.message}
+            ayuda="kg, caja, und…"
+          >
+            <input {...register("unidad")} autoComplete="off" />
+          </FormField>
+          <div className="formulario-acciones">
+            <button
+              className="boton boton-secundario"
+              type="button"
+              onClick={() => setAbierto(false)}
+            >
+              Cancelar
+            </button>
+            <button className="boton" type="submit" disabled={crear.isPending}>
+              Registrar producto
+            </button>
+          </div>
+        </form>
+      </Modal>
       <DataTable
         titulo="Inventario actual"
         columnas={columnas}
         filas={productos.data}
         cargando={productos.isPending}
         error={productos.error}
-        mensajeVacio="Aún no hay productos. Registra el primero con el formulario."
+        mensajeVacio="Aún no hay productos. Registra el primero con «Nuevo producto»."
       />
     </section>
   );
