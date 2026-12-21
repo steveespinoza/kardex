@@ -7,12 +7,24 @@ Política de cálculo y redondeo (plan 001):
 - Entrada: costo_total = cantidad × costo; valor += costo_total; promedio = valor / cantidad.
 - Salida: costo_total = cantidad × promedio redondeado al céntimo; el promedio no cambia.
 - Salida que vacía el stock: su costo es todo el valor restante (absorbe residuos de céntimos).
+
+Cada entrada o salida se registra en una transacción que bloquea la fila del producto
+(SELECT … FOR UPDATE): dos operaciones simultáneas sobre el mismo producto se atienden en fila
+y la segunda ve el saldo que dejó la primera.
 """
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 
-from app.errors import StockInsuficiente
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+
+from app.errors import NombreDuplicado, ProductoNoEncontrado, StockInsuficiente
+from app.extensions import db
+from app.models import Entrada, Movimiento, Producto, Salida
+from app.services.codigos import siguiente_codigo
 
 CENTIMO = Decimal("0.01")
 SEIS_DECIMALES = Decimal("0.000001")
@@ -37,6 +49,9 @@ class ResultadoMovimiento:
     costo_unitario: Decimal
     costo_total: Decimal
     saldo: Saldo
+
+
+# --- Cálculo (sin base de datos) -----------------------------------------------------------
 
 
 def calcular_entrada(saldo: Saldo, cantidad: int, costo_unitario: Decimal) -> ResultadoMovimiento:
@@ -64,4 +79,126 @@ def calcular_salida(saldo: Saldo, cantidad: int) -> ResultadoMovimiento:
         costo_unitario=saldo.costo_promedio,
         costo_total=costo_total,
         saldo=Saldo(nueva_cantidad, saldo.valor - costo_total, saldo.costo_promedio),
+    )
+
+
+# --- Operaciones contra la base de datos ---------------------------------------------------
+
+
+@contextmanager
+def _transaccion() -> Iterator[None]:
+    """Confirma todo al final o revierte todo ante cualquier error (también libera el bloqueo)."""
+    try:
+        yield
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def saldo_desde_movimiento(movimiento: Movimiento | None) -> Saldo:
+    if movimiento is None:
+        return SALDO_INICIAL
+    return Saldo(movimiento.saldo_cantidad, movimiento.saldo_valor, movimiento.saldo_costo_prom)
+
+
+def saldo_actual(producto_id: int) -> Saldo:
+    """El saldo de un producto es el que dejó su último movimiento registrado (RN-2, RN-13)."""
+    ultimo = db.session.scalars(
+        select(Movimiento)
+        .where(Movimiento.producto_id == producto_id)
+        .order_by(Movimiento.id.desc())
+        .limit(1)
+    ).first()
+    return saldo_desde_movimiento(ultimo)
+
+
+def _bloquear_producto(producto_id: int) -> Producto:
+    producto = db.session.scalars(
+        select(Producto).where(Producto.id == producto_id).with_for_update()
+    ).first()
+    if producto is None:
+        raise ProductoNoEncontrado(producto_id)
+    return producto
+
+
+def _nombre_ocupado(nombre: str) -> bool:
+    consulta = select(Producto.id).where(func.lower(Producto.nombre) == nombre.lower())
+    return db.session.scalars(consulta).first() is not None
+
+
+def crear_producto(nombre: str, categoria: str, unidad: str) -> Producto:
+    # Se verifica antes de pedir el código para no gastar números de la secuencia (RN-1).
+    if _nombre_ocupado(nombre):
+        raise NombreDuplicado(nombre)
+    try:
+        with _transaccion():
+            producto = Producto(
+                codigo=siguiente_codigo(db.session, "P"),
+                nombre=nombre,
+                categoria=categoria,
+                unidad=unidad,
+            )
+            db.session.add(producto)
+    except IntegrityError as exc:
+        # Dos altas simultáneas con el mismo nombre: el índice único decide (RN-15).
+        if "ux_producto_nombre" in str(exc.orig):
+            raise NombreDuplicado(nombre) from exc
+        raise
+    return producto
+
+
+def registrar_entrada(
+    producto_id: int,
+    proveedor: str,
+    nro_factura: str,
+    fecha_compra,
+    cantidad: int,
+    costo_unitario: Decimal,
+) -> Entrada:
+    with _transaccion():
+        producto = _bloquear_producto(producto_id)
+        resultado = calcular_entrada(saldo_actual(producto.id), cantidad, costo_unitario)
+        codigo = siguiente_codigo(db.session, "E")
+        entrada = Entrada(
+            codigo=codigo,
+            producto=producto,
+            proveedor=proveedor,
+            nro_factura=nro_factura,
+            fecha_compra=fecha_compra,
+            cantidad=cantidad,
+            costo_unitario=costo_unitario,
+        )
+        db.session.add(entrada)
+        db.session.add(_movimiento(producto.id, "E", codigo, fecha_compra, cantidad, resultado))
+    return entrada
+
+
+def registrar_salida(producto_id: int, fecha_salida, cantidad: int) -> tuple[Salida, Movimiento]:
+    with _transaccion():
+        producto = _bloquear_producto(producto_id)
+        resultado = calcular_salida(saldo_actual(producto.id), cantidad)  # RN-10
+        codigo = siguiente_codigo(db.session, "S")
+        salida = Salida(
+            codigo=codigo, producto=producto, fecha_salida=fecha_salida, cantidad=cantidad
+        )
+        movimiento = _movimiento(producto.id, "S", codigo, fecha_salida, cantidad, resultado)
+        db.session.add_all([salida, movimiento])
+    return salida, movimiento
+
+
+def _movimiento(
+    producto_id: int, tipo: str, codigo: str, fecha, cantidad: int, r: ResultadoMovimiento
+) -> Movimiento:
+    return Movimiento(
+        producto_id=producto_id,
+        tipo=tipo,
+        ref_codigo=codigo,
+        fecha=fecha,
+        cantidad=cantidad,
+        costo_unitario=r.costo_unitario,
+        costo_total=r.costo_total,
+        saldo_cantidad=r.saldo.cantidad,
+        saldo_valor=r.saldo.valor,
+        saldo_costo_prom=r.saldo.costo_promedio,
     )

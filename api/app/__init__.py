@@ -23,5 +23,10 @@ def create_app(config: type[Config] = Config) -> Flask:
     if app.config["CORS_ORIGINS"]:
         CORS(app, resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}})
 
+    from app.blueprints import entradas, kardex, productos, salidas
+
+    for modulo in (productos, entradas, salidas, kardex):
+        app.register_blueprint(modulo.bp)
+
     registrar_manejadores(app)
     return app

@@ -114,11 +114,17 @@ def registrar_manejadores(app: Flask) -> None:
 
     @app.errorhandler(HTTPException)
     def _http(exc: HTTPException):
-        codigos = {400: "SOLICITUD_INVALIDA", 404: "NO_ENCONTRADO", 405: "METODO_NO_PERMITIDO"}
+        codigos = {
+            400: "SOLICITUD_INVALIDA",
+            404: "NO_ENCONTRADO",
+            405: "METODO_NO_PERMITIDO",
+            415: "SOLICITUD_INVALIDA",
+        }
         mensajes = {
             400: "La solicitud no es un JSON válido.",
             404: "El recurso solicitado no existe.",
             405: "Método no permitido para este recurso.",
+            415: "Se esperaba un cuerpo JSON (Content-Type: application/json).",
         }
         status = exc.code or 500
         return _respuesta(
