@@ -26,6 +26,10 @@ class Config:
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 300}
     APP_TIMEZONE = os.environ.get("APP_TIMEZONE", "America/Lima")
     CORS_ORIGINS = _origenes(os.environ.get("CORS_ORIGINS", ""))
+    # Asistente de consultas (spec 006). La credencial (ANTHROPIC_API_KEY) la lee el SDK
+    # directamente del entorno: no se guarda en la configuración.
+    CHAT_MODELO = os.environ.get("CHAT_MODELO", "claude-haiku-5-5")
+    CHAT_ESFUERZO = os.environ.get("CHAT_ESFUERZO", "medium")
     TESTING = False
 
 
