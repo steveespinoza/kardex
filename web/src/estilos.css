@@ -424,16 +424,43 @@ fieldset.formulario {
   min-width: 0;
 }
 
+/* Columnas de ancho fijo: los campos ocupan su celda y no ensanchan la tabla. */
+.tabla-lineas {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 720px;
+}
+
+.tabla-lineas th:nth-child(1) {
+  width: 30%;
+}
+
+.tabla-lineas th:nth-child(2) {
+  width: 11%;
+}
+
+.tabla-lineas th:nth-child(3) {
+  width: 13%;
+}
+
+.tabla-lineas th:nth-child(4),
+.tabla-lineas th:nth-child(5) {
+  width: 17%;
+}
+
+.tabla-lineas th:nth-child(6) {
+  width: 12%;
+}
+
 .tabla-lineas td {
   vertical-align: top;
+  white-space: normal;
 }
 
-.tabla-lineas .campo {
-  min-width: 110px;
-}
-
-.tabla-lineas td:first-child .campo {
-  min-width: 200px;
+.tabla-lineas input,
+.tabla-lineas select {
+  width: 100%;
+  min-width: 0;
 }
 
 .factura-pie {

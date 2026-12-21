@@ -73,8 +73,7 @@ export default function Entradas() {
   const total = sumaMontos(subtotales);
   const unidadDe = (id) => productos.data?.find((p) => String(p.id) === id)?.unidad ?? "";
 
-  const enviar = handleSubmit(async (datos) => {
-    setMensaje(null);
+  const validarYEnviar = handleSubmit(async (datos) => {
     try {
       const { entradas } = await registrar.mutateAsync(datos);
       reset(valoresIniciales());
@@ -84,6 +83,11 @@ export default function Entradas() {
       if (general) setMensaje({ tipo: "error", texto: general });
     }
   });
+
+  function enviar(evento) {
+    setMensaje(null);
+    return validarYEnviar(evento);
+  }
 
   return (
     <section>
@@ -109,7 +113,7 @@ export default function Entradas() {
 
         <div className="tabla-contenedor">
           <table className="tabla-lineas">
-            <caption>Productos de la factura</caption>
+            <caption>Productos de la factura · costos en S/, sin IGV</caption>
             <thead>
               <tr>
                 <th scope="col">Producto</th>
@@ -118,7 +122,7 @@ export default function Entradas() {
                   Cantidad
                 </th>
                 <th scope="col" className="numero">
-                  Costo unit. (S/, sin IGV)
+                  Costo unit.
                 </th>
                 <th scope="col" className="numero">
                   Subtotal
@@ -173,7 +177,7 @@ export default function Entradas() {
                         etiquetaOculta
                       >
                         <input
-                          className="cifra"
+                          className="cifra numero"
                           type="number"
                           min="1"
                           step="1"
@@ -190,7 +194,7 @@ export default function Entradas() {
                         etiquetaOculta
                       >
                         <input
-                          className="cifra"
+                          className="cifra numero"
                           type="number"
                           min="0.01"
                           step="0.01"
