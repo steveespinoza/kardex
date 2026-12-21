@@ -55,15 +55,23 @@ export const useSalidas = (pagina = 1) =>
     ...paginada,
   });
 
-export const useKardex = (productoId, pagina = 1) =>
-  useQuery({
-    queryKey: [...claves.kardex, String(productoId), pagina],
-    queryFn: () => obtenerKardex(productoId, pagina),
-    enabled: Boolean(productoId),
-    // Solo se conserva la página anterior si es del mismo producto.
-    placeholderData: (anterior, consulta) =>
-      consulta?.queryKey[1] === String(productoId) ? anterior : undefined,
+/**
+ * Kardex de un producto con filtros opcionales (spec 007). Con `habilitado` en falso no se
+ * consulta (por ejemplo, con un rango de fechas invertido).
+ */
+export function useKardex(productoId, pagina = 1, filtros = {}, habilitado = true) {
+  const { desde = "", hasta = "", tipo = "" } = filtros;
+  const consulta = [String(productoId), desde, hasta, tipo];
+  return useQuery({
+    queryKey: [...claves.kardex, ...consulta, pagina],
+    queryFn: () => obtenerKardex(productoId, pagina, { desde, hasta, tipo }),
+    enabled: Boolean(productoId) && habilitado,
+    // Solo se conserva la página anterior si es del mismo producto y los mismos filtros, para
+    // no mostrar el resumen de otro periodo.
+    placeholderData: (anterior, previa) =>
+      previa?.queryKey.slice(1, 5).join("|") === consulta.join("|") ? anterior : undefined,
   });
+}
 
 function useRegistro(mutationFn, afectadas) {
   const cliente = useQueryClient();

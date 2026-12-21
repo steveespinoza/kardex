@@ -49,11 +49,13 @@ export const responder = {
   /** Kardex: guarda en `capturados` los parámetros de cada petición (filtros de la spec 007). */
   kardex: ({ producto, movimientos, periodo = null } = respuestas.kardex, capturados = []) =>
     http.get("/api/kardex/:id", ({ request }) => {
-      capturados.push(Object.fromEntries(new URL(request.url).searchParams));
+      const params = new URL(request.url).searchParams;
+      capturados.push(Object.fromEntries(params));
       return HttpResponse.json({
         producto,
         movimientos: sobre(movimientos.registros ?? movimientos, paginaDe(request)),
-        periodo,
+        // Como la API: el resumen solo llega si se filtró por alguna fecha (RN-11 de 007).
+        periodo: params.has("desde") || params.has("hasta") ? periodo : null,
       });
     }),
   /**

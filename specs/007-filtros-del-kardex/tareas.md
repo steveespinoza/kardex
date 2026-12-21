@@ -13,7 +13,7 @@ Cada tarea es pequeña y verificable, y se entrega en un commit con `Tarea: TNNN
 
 ## Fase 2: API
 
-- [ ] **T020** Hacer pasar T010:
+- [x] **T020** Hacer pasar T010:
   - `ParametrosKardex` y el periodo en `kardex_a_dict` (`schemas.py`);
   - filtros, `Periodo` y `_periodo` en `services/consultas.py`;
   - el endpoint en `blueprints/kardex.py`;
@@ -32,7 +32,7 @@ Cada tarea es pequeña y verificable, y se entrega en un commit con `Tarea: TNNN
   - saldo actual siempre visible.
 
   Agregar a `respuestas.json` una respuesta con `periodo` (CA-1 a CA-12, CA-14).
-- [ ] **T032** Hacer pasar T031:
+- [x] **T032** Hacer pasar T031:
   - `obtenerKardex` y `useKardex` con filtros;
   - en `Kardex.jsx`, los filtros y el componente `ResumenPeriodo`;
   - los estilos en `estilos.css`, con vista móvil (RN-1, RN-4, RN-6, RN-8 a RN-12).
