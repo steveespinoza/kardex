@@ -48,3 +48,19 @@ export function sumaMontos(montos) {
   const texto = centimos.toString().padStart(3, "0");
   return `${texto.slice(0, -2)}.${texto.slice(-2)}`;
 }
+
+/** «Este mes»: del día 1 del mes de `hoy` hasta `hoy`, en AAAA-MM-DD (spec 007, RN-4). */
+export function esteMes(hoy = hoyIso()) {
+  return { desde: `${hoy.slice(0, 7)}-01`, hasta: hoy };
+}
+
+/** «Mes anterior»: del primer al último día del mes anterior al de `hoy` (spec 007, RN-4). */
+export function mesAnterior(hoy = hoyIso()) {
+  const [anio, mes] = hoy.split("-").map(Number);
+  const anioAnterior = mes === 1 ? anio - 1 : anio;
+  const mesAnteriorNumero = mes === 1 ? 12 : mes - 1;
+  // El día 0 del mes siguiente es el último día del mes buscado.
+  const ultimoDia = new Date(Date.UTC(anioAnterior, mesAnteriorNumero, 0)).getUTCDate();
+  const prefijo = `${anioAnterior}-${String(mesAnteriorNumero).padStart(2, "0")}`;
+  return { desde: `${prefijo}-01`, hasta: `${prefijo}-${String(ultimoDia).padStart(2, "0")}` };
+}

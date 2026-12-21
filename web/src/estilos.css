@@ -561,6 +561,52 @@ fieldset.formulario {
   font-size: var(--texto-14);
 }
 
+/* Filtros y resumen del periodo (spec 007) */
+
+.kardex-atajos {
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+}
+
+.resumen-periodo {
+  margin-bottom: var(--espacio-5);
+  padding: var(--espacio-4);
+  background: var(--color-superficie);
+  border-radius: var(--radio-md);
+  box-shadow: var(--bisel-afuera);
+}
+
+.resumen-periodo dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--espacio-3);
+  margin: 0;
+}
+
+.resumen-bloque {
+  padding: var(--espacio-3);
+  background: var(--color-campo);
+  border-radius: var(--radio-sm);
+  box-shadow: var(--bisel-adentro);
+}
+
+.resumen-bloque dt {
+  margin-bottom: var(--espacio-2);
+  font-size: var(--texto-12);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.resumen-bloque dd {
+  margin: 0;
+  font-size: var(--texto-14);
+}
+
+.resumen-nota {
+  margin: var(--espacio-3) 0 0;
+  font-size: var(--texto-14);
+}
+
 /* Asistente de consultas (spec 006) */
 
 textarea {

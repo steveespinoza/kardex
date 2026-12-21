@@ -7,7 +7,7 @@ Sistema web de control de inventario (kardex) para una tienda. Registra producto
 - **Productos:** código automático, nombre, categoría y unidad. La unidad se elige de 10 valores fijos y la categoría de una tabla que solo se amplía con una consulta directa a la base (`INSERT INTO categoria (nombre) VALUES ('Mascotas');`).
 - **Entradas por factura:** el proveedor, el n.º de factura y la fecha de compra se escriben una vez y debajo se agregan hasta 50 productos (cantidad entera y costo unitario en soles sin IGV). Cada producto se guarda como una entrada con su propio código; se registran todas o ninguna.
 - **Salidas:** código automático, producto, fecha de salida y cantidad. Una salida que supere el stock disponible se rechaza.
-- **Kardex:** movimientos por producto con saldos en cantidad, costo promedio y valor.
+- **Kardex:** movimientos por producto con saldos en cantidad, costo promedio y valor. Se filtra por rango de fechas (con atajos «Este mes» y «Mes anterior») y por tipo de movimiento. Con fechas, muestra el saldo inicial, las entradas, las salidas y el saldo final del periodo; los saldos de cada fila no se recalculan.
 - **Buscador de productos:** en Entradas, Salidas y Kardex el producto se busca escribiendo al menos 3 caracteres de su nombre o código, sin distinguir mayúsculas ni tildes. Busca entre todos los productos y muestra hasta 20 sugerencias.
 - **Paginación:** Productos, Salidas y Kardex se muestran de 20 en 20, con botones «Anterior» y «Siguiente».
 - **Asistente de consultas:** pantalla donde se pregunta en lenguaje natural por el stock, los costos, las compras (por proveedor o factura) y las salidas. Responde con los datos registrados usando la API de Claude (modelo Claude Haiku 5.5) y solo consulta: nunca registra ni modifica nada. La conversación no se guarda y admite hasta 20 preguntas.
@@ -117,7 +117,7 @@ flask --app wsgi run              # API en http://localhost:5000
 | GET | `/api/categorias` | Categorías en orden alfabético (solo lectura) |
 | POST | `/api/entradas/factura` | Registra una factura: una entrada por línea, todas o ninguna |
 | GET / POST | `/api/salidas?pagina=N` | Página de salidas, la más reciente primero / registra un retiro (409 si supera el stock) |
-| GET | `/api/kardex/<producto_id>?pagina=N` | Producto con su saldo actual y una página de sus movimientos, en orden de registro |
+| GET | `/api/kardex/<producto_id>?pagina=N&desde=AAAA-MM-DD&hasta=AAAA-MM-DD&tipo=entrada\|salida` | Producto con su saldo actual y una página de sus movimientos, en orden de registro. Los filtros son opcionales; con alguna fecha agrega `periodo` (saldo inicial, entradas, salidas, saldo final y `fuera_de_orden`) |
 | POST | `/api/asistente` | Responde la última pregunta de `{"mensajes": [{"rol": "usuario" \| "asistente", "texto"}]}` con `{"respuesta"}`; 503 si el servicio de IA no está disponible y 422 si no pudo responder |
 
 Las pruebas nunca llaman a Claude: usan un cliente falso, y si una prueba intentara crear el cliente real, falla.

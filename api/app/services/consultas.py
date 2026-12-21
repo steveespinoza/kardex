@@ -5,8 +5,8 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import Select, func, or_, select, true
-from sqlalchemy.orm import joinedload
+from sqlalchemy import Select, case, exists, func, or_, select, true
+from sqlalchemy.orm import aliased, joinedload
 
 from app.errors import ProductoNoEncontrado
 from app.extensions import db
@@ -105,20 +105,128 @@ def listar_salidas(pagina: int = 1, desde: date | None = None, hasta: date | Non
     return Pagina([(salida, movimiento) for salida, movimiento in filas], pagina, total)
 
 
-def kardex(producto_id: int, pagina: int = 1) -> tuple[Producto, Saldo, Pagina]:
+# Tipo de movimiento en la API y en la tabla movimiento.
+TIPOS = {"entrada": "E", "salida": "S"}
+
+
+@dataclass(frozen=True)
+class TotalPeriodo:
+    cantidad: int
+    valor: Decimal
+
+
+@dataclass(frozen=True)
+class Periodo:
+    """Resumen de un rango de fechas del kardex (spec 007, RN-6 y RN-12)."""
+
+    saldo_inicial: Saldo
+    entradas: TotalPeriodo
+    salidas: TotalPeriodo
+    saldo_final: Saldo
+    fuera_de_orden: bool
+
+
+def _en_rango(desde: date | None, hasta: date | None) -> list[Any]:
+    """Condiciones sobre la fecha del movimiento; un límite que falta no filtra (RN-2)."""
+    condiciones = []
+    if desde:
+        condiciones.append(Movimiento.fecha >= desde)
+    if hasta:
+        condiciones.append(Movimiento.fecha <= hasta)
+    return condiciones
+
+
+def kardex(
+    producto_id: int,
+    pagina: int = 1,
+    desde: date | None = None,
+    hasta: date | None = None,
+    tipo: str | None = None,
+) -> tuple[Producto, Saldo, Pagina, Periodo | None]:
     """Producto con su saldo actual y una página de sus movimientos por orden de registro.
 
     El saldo no sale de la página que se ve, sino del último movimiento del producto (RN-7).
+    Los filtros (spec 007) ocultan filas: cada movimiento conserva el saldo que tiene en el
+    kardex completo (RN-5). Con alguna fecha se agrega el resumen del periodo, que no depende
+    del tipo (RN-6, RN-7).
     """
     producto = db.session.get(Producto, producto_id)
     if producto is None:
         raise ProductoNoEncontrado(producto_id)
     consulta = (
-        select(Movimiento).where(Movimiento.producto_id == producto_id).order_by(Movimiento.id)
+        select(Movimiento)
+        .where(Movimiento.producto_id == producto_id, *_en_rango(desde, hasta))
+        .order_by(Movimiento.id)
     )
+    if tipo:
+        consulta = consulta.where(Movimiento.tipo == TIPOS[tipo])
     filas, total = _paginar(consulta, pagina)
     movimientos = [movimiento for (movimiento,) in filas]
-    return producto, saldo_actual(producto_id), Pagina(movimientos, pagina, total)
+    periodo = _periodo(producto_id, desde, hasta) if desde or hasta else None
+    return producto, saldo_actual(producto_id), Pagina(movimientos, pagina, total), periodo
+
+
+def _ultimo_movimiento(*condiciones) -> Movimiento | None:
+    consulta = select(Movimiento).where(*condiciones).order_by(Movimiento.id.desc()).limit(1)
+    return db.session.scalars(consulta).first()
+
+
+def _suma(tipo: str, columna):
+    return func.coalesce(func.sum(case((Movimiento.tipo == tipo, columna))), 0)
+
+
+def _periodo(producto_id: int, desde: date | None, hasta: date | None) -> Periodo:
+    """Saldo inicial, totales y saldo final de los movimientos con fecha en el rango (RN-6)."""
+    del_producto = Movimiento.producto_id == producto_id
+    en_rango = [del_producto, *_en_rango(desde, hasta)]
+    primero, ultimo, cantidad, e_cant, e_valor, s_cant, s_valor = db.session.execute(
+        select(
+            func.min(Movimiento.id),
+            func.max(Movimiento.id),
+            func.count(),
+            _suma("E", Movimiento.cantidad),
+            _suma("E", Movimiento.costo_total),
+            _suma("S", Movimiento.cantidad),
+            _suma("S", Movimiento.costo_total),
+        ).where(*en_rango)
+    ).one()
+    if primero is None:
+        # Sin movimientos en el rango: el saldo vigente al empezar el rango (0 sin «Desde»).
+        anterior = _ultimo_movimiento(del_producto, Movimiento.fecha < desde) if desde else None
+        inicial = final = saldo_desde_movimiento(anterior)
+        fuera_de_orden = False
+    else:
+        inicial = saldo_desde_movimiento(_ultimo_movimiento(del_producto, Movimiento.id < primero))
+        final = saldo_desde_movimiento(db.session.get(Movimiento, ultimo))
+        fuera_de_orden = _fuera_de_orden(del_producto, en_rango, primero, ultimo, cantidad)
+    return Periodo(
+        saldo_inicial=inicial,
+        entradas=TotalPeriodo(int(e_cant), Decimal(e_valor)),
+        salidas=TotalPeriodo(int(s_cant), Decimal(s_valor)),
+        saldo_final=final,
+        fuera_de_orden=fuera_de_orden,
+    )
+
+
+def _fuera_de_orden(del_producto, en_rango: list[Any], primero: int, ultimo: int, cantidad: int):
+    """Hay fechas fuera de orden que pueden descuadrar el resumen (RN-12) si:
+
+    a) otro movimiento del producto quedó registrado entre el primero y el último del rango, o
+    b) algún movimiento del rango tiene fecha anterior a otro registrado antes que él.
+    """
+    entre = db.session.scalar(
+        select(func.count()).where(del_producto, Movimiento.id.between(primero, ultimo))
+    )
+    if entre > cantidad:
+        return True
+    anterior = aliased(Movimiento)
+    posterior_registrado_antes = exists().where(
+        anterior.producto_id == Movimiento.producto_id,
+        anterior.id < Movimiento.id,
+        anterior.fecha > Movimiento.fecha,
+    )
+    consulta = select(Movimiento.id).where(*en_rango, posterior_registrado_antes).limit(1)
+    return db.session.scalar(consulta) is not None
 
 
 def buscar_entradas(

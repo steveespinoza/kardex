@@ -1,4 +1,4 @@
-import { fecha, hoyIso, moneda, subtotal, sumaMontos } from "./formato";
+import { esteMes, fecha, hoyIso, mesAnterior, moneda, subtotal, sumaMontos } from "./formato";
 
 describe("moneda", () => {
   test.each([
@@ -48,4 +48,19 @@ describe("sumaMontos", () => {
     expect(sumaMontos(["0.10", "0.20", null])).toBe("0.30");
     expect(sumaMontos([])).toBe("0.00");
   });
+});
+
+test("esteMes va del día 1 a hoy (CA-6 de 007)", () => {
+  expect(esteMes("2026-12-21")).toEqual({ desde: "2026-12-01", hasta: "2026-12-21" });
+  expect(esteMes("2026-01-01")).toEqual({ desde: "2026-01-01", hasta: "2026-01-01" });
+});
+
+test.each([
+  ["2026-12-21", "2026-11-01", "2026-11-30"],
+  ["2026-01-15", "2025-12-01", "2025-12-31"],
+  ["2026-03-31", "2026-02-01", "2026-02-28"],
+  ["2028-03-01", "2028-02-01", "2028-02-29"],
+  ["2026-08-10", "2026-07-01", "2026-07-31"],
+])("mesAnterior de %s va de %s a %s (CA-6 de 007)", (hoy, desde, hasta) => {
+  expect(mesAnterior(hoy)).toEqual({ desde, hasta });
 });

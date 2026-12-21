@@ -17,6 +17,7 @@ from pydantic import (
     Field,
     Strict,
     StringConstraints,
+    ValidationInfo,
     field_validator,
     model_validator,
 )
@@ -24,7 +25,7 @@ from pydantic import (
 from app import fechas
 from app.catalogos import UNIDADES
 from app.models import Categoria, Entrada, Movimiento, Producto, Salida
-from app.services.consultas import POR_PAGINA, Pagina
+from app.services.consultas import POR_PAGINA, Pagina, Periodo
 from app.services.inventario import Saldo, a_centimos
 
 
@@ -133,6 +134,28 @@ class ParametrosProductos(ParametrosLista):
         return valor or None
 
 
+class ParametrosKardex(ParametrosLista):
+    """Filtros del kardex (spec 007). «Hasta» se declara antes que «Desde» para que el error
+    de un rango invertido quede en «Desde» (RN-3)."""
+
+    hasta: date | None = None
+    desde: date | None = None
+    tipo: Literal["entrada", "salida"] | None = None
+
+    @field_validator("hasta", "desde", "tipo", mode="before")
+    @classmethod
+    def _vacio_es_ninguno(cls, valor: Any) -> Any:
+        return valor or None
+
+    @field_validator("desde")
+    @classmethod
+    def _rango_valido(cls, desde: date | None, info: ValidationInfo) -> date | None:
+        hasta = info.data.get("hasta")
+        if desde and hasta and desde > hasta:
+            raise ValueError("La fecha Desde no puede ser posterior a Hasta")
+        return desde
+
+
 def pagina_a_dict(pagina: Pagina, serializar: Callable[[Any], dict[str, Any]]) -> dict[str, Any]:
     """Sobre común de las listas paginadas (spec 005, RN-2)."""
     return {
@@ -210,9 +233,31 @@ def movimiento_a_dict(movimiento: Movimiento) -> dict[str, Any]:
     }
 
 
-def kardex_a_dict(producto: Producto, saldo: Saldo, pagina: Pagina) -> dict[str, Any]:
-    """Producto con su saldo actual y una página de sus movimientos."""
+def _saldo_a_dict(saldo: Saldo) -> dict[str, Any]:
+    return {
+        "cantidad": saldo.cantidad,
+        "costo_promedio": monto(saldo.costo_promedio),
+        "valor": monto(saldo.valor),
+    }
+
+
+def periodo_a_dict(periodo: Periodo) -> dict[str, Any]:
+    return {
+        "saldo_inicial": _saldo_a_dict(periodo.saldo_inicial),
+        "entradas": {"cantidad": periodo.entradas.cantidad, "valor": monto(periodo.entradas.valor)},
+        "salidas": {"cantidad": periodo.salidas.cantidad, "valor": monto(periodo.salidas.valor)},
+        "saldo_final": _saldo_a_dict(periodo.saldo_final),
+        "fuera_de_orden": periodo.fuera_de_orden,
+    }
+
+
+def kardex_a_dict(
+    producto: Producto, saldo: Saldo, pagina: Pagina, periodo: Periodo | None = None
+) -> dict[str, Any]:
+    """Producto con su saldo actual, una página de sus movimientos y, si se filtró por fecha,
+    el resumen del periodo (spec 007)."""
     return {
         "producto": producto_a_dict(producto, saldo),
         "movimientos": pagina_a_dict(pagina, movimiento_a_dict),
+        "periodo": periodo_a_dict(periodo) if periodo else None,
     }

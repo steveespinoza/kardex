@@ -166,7 +166,8 @@
       "por_pagina": 20,
       "total": 3,
       "paginas": 1
-    }
+    },
+    "periodo": null
   },
   "factura_creada": {
     "entradas": [
@@ -305,5 +306,26 @@
         }
       }
     }
+  },
+  "periodo_kardex": {
+    "saldo_inicial": {
+      "cantidad": 15,
+      "costo_promedio": "3.50",
+      "valor": "52.50"
+    },
+    "entradas": {
+      "cantidad": 10,
+      "valor": "41.00"
+    },
+    "salidas": {
+      "cantidad": 6,
+      "valor": "22.44"
+    },
+    "saldo_final": {
+      "cantidad": 19,
+      "costo_promedio": "3.74",
+      "valor": "71.06"
+    },
+    "fuera_de_orden": false
   }
 }

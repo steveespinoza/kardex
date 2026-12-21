@@ -66,7 +66,7 @@ movimiento(id BIGSERIAL PK, producto_id FK, tipo 'E'|'S', ref_codigo UNIQUE,
 - Stock actual = último `movimiento` del producto por `id` (orden de registro). No se duplica en `producto`.
 - Códigos P-/E-/S-NNNN: número de una **secuencia de PostgreSQL**, formateado en Python (`f"P-{n:04d}"`, crece sin truncarse desde 10 000).
 - `CHECK saldo_cantidad >= 0` es la última defensa contra stock negativo.
-- `movimiento` guarda el saldo tras cada operación: el kardex es una lectura directa.
+- `movimiento` guarda el saldo tras cada operación: el kardex es una lectura directa. Filtrar por fecha o tipo solo oculta filas; el saldo inicial y final del periodo se leen del movimiento anterior al rango y del último del rango, y los totales son sumas en SQL (spec 007).
 - Función `normalizar(text)` (migración 0003): minúsculas, sin espacios extremos ni tildes, pero conserva la ñ. Es la misma normalización que `web/src/utils/busqueda.js` y la usa la búsqueda de productos (`strpos`, sin comodines). No se usa la colación `sin_tildes` ni `unaccent` porque igualan la ñ con la n.
 
 ## 4. Reglas críticas (services/inventario.py)
@@ -88,7 +88,7 @@ Todas las rutas bajo `/api`; montos como texto con 2 decimales.
 | GET/POST | `/api/productos?pagina&q` | página de productos (con stock, costo prom. y valor; `q` busca por nombre o código) / crear (409 si el nombre se repite) |
 | POST | `/api/entradas/factura` | registrar una factura: una entrada por línea, todas o ninguna |
 | GET/POST | `/api/salidas?pagina` | página de salidas / registrar (409 si excede stock) |
-| GET | `/api/kardex/<producto_id>?pagina` | producto con su saldo actual y una página de movimientos, en orden de registro |
+| GET | `/api/kardex/<producto_id>?pagina&desde&hasta&tipo` | producto con su saldo actual y una página de movimientos, en orden de registro; filtros opcionales por fecha y tipo y, con fechas, el resumen `periodo` (spec 007) |
 | POST | `/api/asistente` | respuesta del asistente a la última pregunta de la conversación (503 si el servicio de IA no responde, 422 si no pudo responder) |
 
 Las listas se paginan en el servidor de 20 en 20 (`OFFSET`/`LIMIT`) y responden con un sobre común: `{"registros", "pagina", "por_pagina", "total", "paginas"}`. `pagina` inválida → 400 `VALIDACION`.
