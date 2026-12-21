@@ -18,9 +18,9 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 
 ## Fase 3: Interfaz web
 
-- [ ] **T020** Capturar de la API real `factura_creada`, `error_validacion_factura` y `error_producto_repetido` en `web/src/test/respuestas.json` y su manejador MSW.
-- [ ] **T021** Cambiar `api/entradas.js` y `hooks/consultas.js` (`registrarFactura`, `useRegistrarFactura`; quitar lo que queda sin uso) y hacer que `utils/errores.js` acepte rutas `lineas.N.campo`, con su prueba.
-- [ ] **T022** Reescribir `pages/Entradas.test.jsx` y luego `pages/Entradas.jsx` con cabecera, líneas, total y registro (CA-1 a CA-8, CA-10; CA-10, CA-11, CA-12 y CA-18 de la spec 001).
+- [x] **T020** Capturar de la API real `factura_creada`, `error_validacion_factura` y `error_producto_repetido` en `web/src/test/respuestas.json` y su manejador MSW.
+- [x] **T021** Cambiar `api/entradas.js` y `hooks/consultas.js` (`registrarFactura`, `useRegistrarFactura`; quitar lo que queda sin uso) y hacer que `utils/errores.js` acepte rutas `lineas.N.campo`, con su prueba.
+- [x] **T022** Reescribir `pages/Entradas.test.jsx` y luego `pages/Entradas.jsx` con cabecera, líneas, total y registro (CA-1 a CA-8, CA-10; CA-10, CA-11, CA-12 y CA-18 de la spec 001).
 
 ## Fase 4: Cierre
 

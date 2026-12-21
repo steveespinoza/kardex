@@ -404,3 +404,48 @@ input.cifra,
   justify-content: flex-end;
   margin-bottom: var(--espacio-4);
 }
+
+/* Entradas por factura */
+
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+fieldset.formulario {
+  border: 0;
+  min-width: 0;
+}
+
+.tabla-lineas td {
+  vertical-align: top;
+}
+
+.tabla-lineas .campo {
+  min-width: 110px;
+}
+
+.tabla-lineas td:first-child .campo {
+  min-width: 200px;
+}
+
+.factura-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  margin-bottom: var(--espacio-5);
+}
+
+.factura-pie .campo {
+  margin-left: auto;
+  max-width: 220px;
+}
