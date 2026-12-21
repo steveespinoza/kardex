@@ -1,6 +1,6 @@
 from flask import Blueprint, request
 
-from app.schemas import ProductoNuevo, producto_a_dict
+from app.schemas import ParametrosProductos, ProductoNuevo, pagina_a_dict, producto_a_dict
 from app.services import consultas, inventario
 
 bp = Blueprint("productos", __name__, url_prefix="/api/productos")
@@ -8,7 +8,9 @@ bp = Blueprint("productos", __name__, url_prefix="/api/productos")
 
 @bp.get("")
 def listar():
-    return [producto_a_dict(p, saldo) for p, saldo in consultas.listar_productos()]
+    params = ParametrosProductos.model_validate(request.args.to_dict())
+    pagina = consultas.listar_productos(params.pagina, params.q)
+    return pagina_a_dict(pagina, lambda fila: producto_a_dict(*fila))
 
 
 @bp.post("")

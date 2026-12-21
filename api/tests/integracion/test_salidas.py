@@ -4,6 +4,7 @@ from tests.integracion.ayudas import (
     crear_producto,
     entrada,
     error,
+    movimientos,
     producto_listado,
     registros,
     salida,
@@ -39,8 +40,7 @@ def test_rechaza_salida_mayor_al_stock(client, arroz_con_saldo):
     assert error(r)["detalle"] == {"stock_disponible": 15}
 
     assert [s["codigo"] for s in registros(client, "/api/salidas")] == ["S-0001"]
-    kardex = client.get(f"/api/kardex/{arroz_con_saldo['id']}").get_json()
-    assert len(kardex["movimientos"]) == 3
+    assert len(movimientos(client, arroz_con_saldo["id"])) == 3
     p = producto_listado(client, arroz_con_saldo["id"])
     assert (p["stock"], p["valor"]) == (15, "82.50")
 

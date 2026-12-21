@@ -1,21 +1,11 @@
+"""Entradas: solo se registran por factura (spec 002); no hay lista ni entrada suelta (spec 005)."""
+
 from flask import Blueprint, request
 
-from app.schemas import EntradaNueva, FacturaNueva, entrada_a_dict
-from app.services import consultas, inventario
+from app.schemas import FacturaNueva, entrada_a_dict
+from app.services import inventario
 
 bp = Blueprint("entradas", __name__, url_prefix="/api/entradas")
-
-
-@bp.get("")
-def listar():
-    return [entrada_a_dict(e) for e in consultas.listar_entradas()]
-
-
-@bp.post("")
-def registrar():
-    datos = EntradaNueva.model_validate(request.get_json())
-    entrada = inventario.registrar_entrada(**datos.model_dump())
-    return entrada_a_dict(entrada), 201
 
 
 @bp.post("/factura")

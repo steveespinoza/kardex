@@ -5,16 +5,25 @@
 - Los montos salen como texto con 2 decimales para no perder precisión en JSON (RN-12).
 """
 
+from collections.abc import Callable
 from datetime import date
 from decimal import Decimal
 from typing import Annotated, Any, Literal
 
 from annotated_types import Gt
-from pydantic import BaseModel, ConfigDict, Field, Strict, StringConstraints, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    Strict,
+    StringConstraints,
+    field_validator,
+)
 
 from app import fechas
 from app.catalogos import UNIDADES
 from app.models import Categoria, Entrada, Movimiento, Producto, Salida
+from app.services.consultas import POR_PAGINA, Pagina
 from app.services.inventario import Saldo, a_centimos
 
 
@@ -42,17 +51,6 @@ class ProductoNuevo(_Entrada):
     unidad: Literal[UNIDADES]
 
 
-class EntradaNueva(_Entrada):
-    producto_id: EnteroPositivo
-    proveedor: _texto(120)
-    nro_factura: _texto(30)
-    fecha_compra: date
-    cantidad: EnteroPositivo
-    costo_unitario: CostoUnitario
-
-    _fecha = field_validator("fecha_compra")(_no_futura)
-
-
 MAXIMO_LINEAS = 50
 
 
@@ -77,6 +75,34 @@ class SalidaNueva(_Entrada):
     cantidad: EnteroPositivo
 
     _fecha = field_validator("fecha_salida")(_no_futura)
+
+
+class ParametrosLista(BaseModel):
+    """Parámetros de la URL de una lista paginada. Llegan como texto: no son estrictos."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    pagina: Annotated[int, Gt(0)] = 1
+
+
+class ParametrosProductos(ParametrosLista):
+    q: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] | None = None
+
+    @field_validator("q")
+    @classmethod
+    def _vacia_es_ninguna(cls, valor: str | None) -> str | None:
+        return valor or None
+
+
+def pagina_a_dict(pagina: Pagina, serializar: Callable[[Any], dict[str, Any]]) -> dict[str, Any]:
+    """Sobre común de las listas paginadas (spec 005, RN-2)."""
+    return {
+        "registros": [serializar(registro) for registro in pagina.registros],
+        "pagina": pagina.pagina,
+        "por_pagina": POR_PAGINA,
+        "total": pagina.total,
+        "paginas": pagina.paginas,
+    }
 
 
 def monto(valor: Decimal) -> str:
