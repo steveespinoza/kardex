@@ -65,6 +65,30 @@ flask --app wsgi run              # API en http://localhost:5000
 
 Los montos viajan como texto con 2 decimales (`"27.50"`) y los errores tienen siempre la forma `{"error": {"codigo", "mensaje", "detalle"}}`.
 
+## Desarrollo de la web
+
+Requisitos: Node.js 20.19 o superior y la API corriendo en `http://localhost:5000`. En desarrollo, Vite reenvía `/api` a la API, así que no hace falta configurar nada más. Para apuntar a otra API, copia `web/.env.example` a `web/.env` y completa `VITE_API_URL`.
+
+```bash
+cd web
+npm install
+npm run dev                       # web en http://localhost:5173
+```
+
+| Tarea | Comando (desde `web/`) |
+|---|---|
+| Todas las pruebas | `npm test` |
+| Un archivo | `npx vitest run src/pages/Salidas.test.jsx` |
+| Pruebas en modo observación | `npm run test:watch` |
+| Lint | `npm run lint` |
+| Formato | `npm run format` (revisar sin cambiar: `npm run format:check`) |
+| Build de producción | `npm run build` (sale en `web/dist/`) |
+| Todo lo anterior | `npm run verificar` |
+
+Las pruebas no necesitan la API: usan MSW con respuestas reales de la API guardadas en `web/src/test/respuestas.json`.
+
+La web solo muestra lo que calcula la API: stock, costo promedio, saldos y costos de salida vienen siempre del servidor. El subtotal de una entrada y el aviso de stock insuficiente en una salida son ayudas mientras se escribe, y la API vuelve a validar todo.
+
 ## Flujo de trabajo
 
 - `main` está protegida: no se hace push directo. Todo cambio entra por Pull Request.

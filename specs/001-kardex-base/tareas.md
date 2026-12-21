@@ -54,7 +54,7 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 - [x] **T046** Escribir `pages/Entradas.test.jsx` (unidad en solo lectura, subtotal recalculado, cantidad/costo/fecha inválidos) y luego implementar `pages/Entradas.jsx` (CA-4, CA-10, CA-11, CA-12, CA-18).
 - [x] **T047** Escribir `pages/Salidas.test.jsx` (stock disponible mostrado, mensaje del 409 sin perder el formulario) y luego implementar `pages/Salidas.jsx` (CA-7, CA-9, CA-13).
 - [x] **T048** Escribir `pages/Kardex.test.jsx` (columnas Entrada / Salida / Saldo con los valores de CA-4 a CA-6) y luego implementar `pages/Kardex.jsx` (CA-14).
-- [ ] **T049** Ejecutar lint, pruebas y build, y documentar en `README.md` cómo correr la web y sus pruebas. → **Abrir PR de `feature/001-web`.**
+- [x] **T049** Ejecutar lint, pruebas y build, y documentar en `README.md` cómo correr la web y sus pruebas. → **Abrir PR de `feature/001-web`.**
 
 ## Fase 6: Contenedores
 
