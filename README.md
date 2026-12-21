@@ -39,7 +39,7 @@ La API se despliega en Render con [`render.yaml`](render.yaml), la web en Vercel
    - `DATABASE_URL`: la cadena del paso 1.
    - `CORS_ORIGINS`: de momento puede quedar vacía; se completa en el paso 4.
 
-   El Blueprint crea el servicio `kardex-api` (Python 3.13, plan de USD 7 al mes con 512 MB, región Virginia). Antes de cada despliegue aplica las migraciones (`flask --app wsgi db upgrade`) y luego arranca gunicorn. Al terminar, anotar su URL (por ejemplo `https://kardex-api.onrender.com`) y comprobar que `<url>/api/productos` responde `[]`.
+   El Blueprint crea el servicio `kardex-api` (Python 3.13, plan gratuito, región Virginia). Al arrancar aplica las migraciones (`flask --app wsgi db upgrade`) y luego levanta gunicorn. Al terminar, anotar su URL (por ejemplo `https://kardex-api.onrender.com`) y comprobar que `<url>/api/productos` responde `[]`.
 3. **Vercel — web.** *Add New → Project*, importar este repositorio y configurar:
    - **Root Directory:** `web` (Vercel detecta Vite: `npm run build` y publica `dist/`).
    - **Variable de entorno** `VITE_API_URL` = la URL de Render del paso 2.
@@ -51,7 +51,8 @@ La API se despliega en Render con [`render.yaml`](render.yaml), la web en Vercel
 Notas:
 - `VITE_API_URL` se lee al **compilar**: si cambia la URL de la API, hay que volver a desplegar la web en Vercel.
 - Las vistas previas de Vercel (URLs por rama) tienen otro dominio; para usarlas contra la API hay que añadirlas a `CORS_ORIGINS`.
-- El plan gratuito de Render no sirve aquí: apaga la API tras 15 minutos sin tráfico (la siguiente petición tarda cerca de un minuto) y no ejecuta el comando de migraciones previo al despliegue.
+- El despliegue usa el **plan gratuito** de Render, pensado para la demo: la API se apaga tras 15 minutos sin tráfico y la primera petición después tarda cerca de un minuto. Antes de mostrarla, abrir `<url>/api/productos` para despertarla.
+- Para uso diario, cambiar en `render.yaml` a `plan: 0.5c-512mb` (USD 7 al mes, siempre encendida) y mover las migraciones a `preDeployCommand`, que solo existe en los planes de pago.
 - Ningún secreto va al repositorio: `DATABASE_URL` vive solo en el panel de Render.
 
 ## Arranque local con Docker (opcional)

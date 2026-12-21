@@ -5,12 +5,14 @@ services:
   - type: web
     runtime: python
     name: kardex-api
-    plan: 0.5c-512mb
+    # Plan gratuito (demo): se apaga tras 15 min sin tráfico y tarda ~1 min en despertar.
+    plan: free
     region: virginia
     rootDir: api
     buildCommand: pip install .
-    preDeployCommand: flask --app wsgi db upgrade
-    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2 --access-logfile -
+    # El plan gratuito no tiene preDeployCommand: las migraciones se aplican al arrancar
+    # (no hacen nada si la base ya está al día).
+    startCommand: flask --app wsgi db upgrade && gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2 --access-logfile -
     healthCheckPath: /api/productos
     envVars:
       - key: PYTHON_VERSION
