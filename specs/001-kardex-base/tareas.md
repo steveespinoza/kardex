@@ -21,7 +21,7 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 ## Fase 2: Modelo de datos
 
 - [x] **T010** Crear `api/app/models.py` con `Producto`, `Entrada`, `Salida` y `Movimiento`, sus restricciones `CHECK`, `UNIQUE`, el índice único `lower(nombre)` y el índice `(producto_id, id)` (RN-15, RN-16).
-- [ ] **T011** Generar la migración inicial con `flask db migrate`, añadir a mano las tres secuencias de códigos y revisarla. *Verificable:* `flask db upgrade` y `flask db downgrade` funcionan en limpio.
+- [x] **T011** Generar la migración inicial con `flask db migrate`, añadir a mano las tres secuencias de códigos y revisarla. *Verificable:* `flask db upgrade` y `flask db downgrade` funcionan en limpio.
 - [x] **T012** Crear `api/app/services/codigos.py` con `siguiente_codigo(prefijo, secuencia)` y su prueba unitaria (formato `P-0001`, y `P-10000` sin truncar) (RN-1).
 
 ## Fase 3: Pruebas de la API (se escriben antes y deben fallar)
@@ -37,11 +37,11 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 
 - [x] **T030** Implementar en `api/app/services/inventario.py` las funciones puras de cálculo de entrada y salida según la política de redondeo del plan. *Verificable:* pasa T020.
 - [x] **T031** Crear `api/app/schemas.py` con los modelos Pydantic de entrada (`StrictInt`, `Decimal` con 2 decimales, textos recortados, fecha no futura en `APP_TIMEZONE`, `extra="forbid"`) y las funciones de serialización (montos como texto).
-- [ ] **T032** Implementar `crear_producto` (con traducción de la violación de nombre único a `NombreDuplicado`), `listar_productos` con `LEFT JOIN LATERAL` en `services/consultas.py`, y `blueprints/productos.py`. *Verificable:* pasa T021.
-- [ ] **T033** Implementar `registrar_entrada` (transacción, bloqueo `FOR UPDATE`, código, movimiento), `listar_entradas` y `blueprints/entradas.py`. *Verificable:* pasa T022.
-- [ ] **T034** Implementar `registrar_salida` (transacción, bloqueo, validación de stock, vaciado), `listar_salidas` y `blueprints/salidas.py`. *Verificable:* pasan T023 y T025.
-- [ ] **T035** Implementar la consulta `kardex` y `blueprints/kardex.py`. *Verificable:* pasa T024.
-- [ ] **T036** Ejecutar `ruff format`, `ruff check` y `pytest --cov=app/services` con cobertura de servicios ≥ 90 %, y documentar en `README.md` cómo levantar la base, migrar y ejecutar las pruebas (todas y una sola). → **Abrir PR de `feature/001-api`.**
+- [x] **T032** Implementar `crear_producto` (con traducción de la violación de nombre único a `NombreDuplicado`), `listar_productos` con `LEFT JOIN LATERAL` en `services/consultas.py`, y `blueprints/productos.py`. *Verificable:* pasa T021.
+- [x] **T033** Implementar `registrar_entrada` (transacción, bloqueo `FOR UPDATE`, código, movimiento), `listar_entradas` y `blueprints/entradas.py`. *Verificable:* pasa T022.
+- [x] **T034** Implementar `registrar_salida` (transacción, bloqueo, validación de stock, vaciado), `listar_salidas` y `blueprints/salidas.py`. *Verificable:* pasan T023 y T025.
+- [x] **T035** Implementar la consulta `kardex` y `blueprints/kardex.py`. *Verificable:* pasa T024.
+- [x] **T036** Ejecutar `ruff format`, `ruff check` y `pytest --cov=app/services` con cobertura de servicios ≥ 90 %, y documentar en `README.md` cómo levantar la base, migrar y ejecutar las pruebas (todas y una sola). → **Abrir PR de `feature/001-api`.**
 
 ## Fase 5: Interfaz web
 
