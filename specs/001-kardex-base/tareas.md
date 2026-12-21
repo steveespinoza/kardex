@@ -22,7 +22,7 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 
 - [x] **T010** Crear `api/app/models.py` con `Producto`, `Entrada`, `Salida` y `Movimiento`, sus restricciones `CHECK`, `UNIQUE`, el índice único `lower(nombre)` y el índice `(producto_id, id)` (RN-15, RN-16).
 - [ ] **T011** Generar la migración inicial con `flask db migrate`, añadir a mano las tres secuencias de códigos y revisarla. *Verificable:* `flask db upgrade` y `flask db downgrade` funcionan en limpio.
-- [ ] **T012** Crear `api/app/services/codigos.py` con `siguiente_codigo(prefijo, secuencia)` y su prueba unitaria (formato `P-0001`, y `P-10000` sin truncar) (RN-1).
+- [x] **T012** Crear `api/app/services/codigos.py` con `siguiente_codigo(prefijo, secuencia)` y su prueba unitaria (formato `P-0001`, y `P-10000` sin truncar) (RN-1).
 
 ## Fase 3: Pruebas de la API (se escriben antes y deben fallar)
 
