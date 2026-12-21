@@ -9,7 +9,7 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 
 ## Fase 1: Filtro
 
-- [ ] **T001** Escribir `web/src/utils/busqueda.test.js` y luego `utils/busqueda.js` con `normalizar`, `MINIMO_CARACTERES` y `filtrarProductos` (RN-2, RN-3, RN-4; CA-1 a CA-4, CA-6).
+- [x] **T001** Escribir `web/src/utils/busqueda.test.js` y luego `utils/busqueda.js` con `normalizar`, `MINIMO_CARACTERES` y `filtrarProductos` (RN-2, RN-3, RN-4; CA-1 a CA-4, CA-6).
 
 ## Fase 2: Componente
 
