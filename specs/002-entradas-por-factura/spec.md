@@ -1,7 +1,7 @@
 # Especificación: Entradas por factura
 
 - **ID:** 002
-- **Estado:** borrador
+- **Estado:** aprobada
 - **Fecha:** 2026-12-21
 
 ## Objetivo
