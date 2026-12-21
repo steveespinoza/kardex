@@ -52,6 +52,24 @@ class EntradaNueva(_Entrada):
     _fecha = field_validator("fecha_compra")(_no_futura)
 
 
+MAXIMO_LINEAS = 50
+
+
+class LineaFactura(_Entrada):
+    producto_id: EnteroPositivo
+    cantidad: EnteroPositivo
+    costo_unitario: CostoUnitario
+
+
+class FacturaNueva(_Entrada):
+    proveedor: _texto(120)
+    nro_factura: _texto(30)
+    fecha_compra: date
+    lineas: Annotated[list[LineaFactura], Field(min_length=1, max_length=MAXIMO_LINEAS)]
+
+    _fecha = field_validator("fecha_compra")(_no_futura)
+
+
 class SalidaNueva(_Entrada):
     producto_id: EnteroPositivo
     fecha_salida: date

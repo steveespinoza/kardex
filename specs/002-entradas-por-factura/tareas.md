@@ -14,7 +14,7 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 
 ## Fase 2: Implementación de la API
 
-- [ ] **T010** Agregar `LineaFactura` y `FacturaNueva` en `schemas.py`, `ProductoRepetido` y el campo opcional de `ProductoNoEncontrado` en `errors.py`, extraer `_agregar_entrada` e implementar `registrar_factura` en `services/inventario.py`, y la ruta `POST /api/entradas/factura`. *Verificable:* pasan T001 y T002 y toda la suite anterior.
+- [x] **T010** Agregar `LineaFactura` y `FacturaNueva` en `schemas.py`, `ProductoRepetido` y el campo opcional de `ProductoNoEncontrado` en `errors.py`, extraer `_agregar_entrada` e implementar `registrar_factura` en `services/inventario.py`, y la ruta `POST /api/entradas/factura`. *Verificable:* pasan T001 y T002 y toda la suite anterior.
 
 ## Fase 3: Interfaz web
 

@@ -25,9 +25,21 @@ class ProductoNoEncontrado(ErrorNegocio):
     status = 404
     codigo = "PRODUCTO_NO_ENCONTRADO"
 
-    def __init__(self, producto_id: int):
+    def __init__(self, producto_id: int, campo: str | None = None):
+        detalle: dict[str, Any] = {"producto_id": producto_id}
+        if campo:
+            detalle["campos"] = {campo: "El producto no existe"}
+        super().__init__(f"No existe un producto con id {producto_id}.", detalle)
+
+
+class ProductoRepetido(ErrorNegocio):
+    status = 400
+    codigo = "PRODUCTO_REPETIDO"
+
+    def __init__(self, campos: list[str]):
         super().__init__(
-            f"No existe un producto con id {producto_id}.", {"producto_id": producto_id}
+            "Un producto aparece más de una vez en la factura.",
+            {"campos": {campo: "Producto repetido en la factura" for campo in campos}},
         )
 
 
@@ -73,6 +85,7 @@ _MENSAJES_VALIDACION = {
     "date_from_datetime_parsing": "Fecha inválida (AAAA-MM-DD)",
     "date_from_datetime_inexact": "Fecha inválida (AAAA-MM-DD)",
     "model_type": "Se esperaba un objeto JSON",
+    "list_type": "Se esperaba una lista",
 }
 
 
@@ -80,6 +93,10 @@ def _mensaje_campo(error: dict[str, Any]) -> str:
     tipo = error["type"]
     if tipo == "string_too_long":
         return f"Máximo {error['ctx']['max_length']} caracteres"
+    if tipo == "too_short":
+        return "Agrega al menos un producto"
+    if tipo == "too_long":
+        return f"Máximo {error['ctx']['max_length']} productos por factura"
     if tipo == "value_error":
         return str(error["ctx"]["error"])
     return _MENSAJES_VALIDACION.get(tipo, error["msg"])

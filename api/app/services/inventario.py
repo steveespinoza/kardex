@@ -22,7 +22,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
-from app.errors import NombreDuplicado, ProductoNoEncontrado, StockInsuficiente
+from app.errors import NombreDuplicado, ProductoNoEncontrado, ProductoRepetido, StockInsuficiente
 from app.extensions import db
 from app.models import Entrada, Movimiento, Producto, Salida
 from app.services.codigos import siguiente_codigo
@@ -149,6 +149,36 @@ def crear_producto(nombre: str, categoria: str, unidad: str) -> Producto:
     return producto
 
 
+@dataclass(frozen=True)
+class LineaEntrada:
+    """Producto, cantidad y costo de una línea de factura."""
+
+    producto_id: int
+    cantidad: int
+    costo_unitario: Decimal
+
+
+def _agregar_entrada(
+    producto: Producto, proveedor: str, nro_factura: str, fecha_compra: date, linea: LineaEntrada
+) -> Entrada:
+    """Calcula el nuevo saldo y agrega la entrada con su movimiento (sin confirmar)."""
+    resultado = calcular_entrada(saldo_actual(producto.id), linea.cantidad, linea.costo_unitario)
+    codigo = siguiente_codigo(db.session, "E")
+    entrada = Entrada(
+        codigo=codigo,
+        producto=producto,
+        proveedor=proveedor,
+        nro_factura=nro_factura,
+        fecha_compra=fecha_compra,
+        cantidad=linea.cantidad,
+        costo_unitario=linea.costo_unitario,
+    )
+    db.session.add(entrada)
+    db.session.add(_movimiento(producto.id, "E", codigo, fecha_compra, linea.cantidad, resultado))
+    db.session.flush()
+    return entrada
+
+
 def registrar_entrada(
     producto_id: int,
     proveedor: str,
@@ -159,20 +189,51 @@ def registrar_entrada(
 ) -> Entrada:
     with _transaccion():
         producto = _bloquear_producto(producto_id)
-        resultado = calcular_entrada(saldo_actual(producto.id), cantidad, costo_unitario)
-        codigo = siguiente_codigo(db.session, "E")
-        entrada = Entrada(
-            codigo=codigo,
-            producto=producto,
-            proveedor=proveedor,
-            nro_factura=nro_factura,
-            fecha_compra=fecha_compra,
-            cantidad=cantidad,
-            costo_unitario=costo_unitario,
+        entrada = _agregar_entrada(
+            producto,
+            proveedor,
+            nro_factura,
+            fecha_compra,
+            LineaEntrada(producto_id, cantidad, costo_unitario),
         )
-        db.session.add(entrada)
-        db.session.add(_movimiento(producto.id, "E", codigo, fecha_compra, cantidad, resultado))
     return entrada
+
+
+def _repetidos(lineas: list[LineaEntrada]) -> list[str]:
+    vistos: set[int] = set()
+    campos = []
+    for indice, linea in enumerate(lineas):
+        if linea.producto_id in vistos:
+            campos.append(f"lineas.{indice}.producto_id")
+        vistos.add(linea.producto_id)
+    return campos
+
+
+def registrar_factura(
+    proveedor: str, nro_factura: str, fecha_compra: date, lineas: list[LineaEntrada]
+) -> list[Entrada]:
+    """Registra una entrada por línea, todas o ninguna (spec 002, RN-5 a RN-7).
+
+    Los productos se bloquean en orden de id para que dos facturas simultáneas con productos
+    en común no se esperen mutuamente; las líneas se aplican en el orden recibido.
+    """
+    repetidos = _repetidos(lineas)
+    if repetidos:
+        raise ProductoRepetido(repetidos)
+    indice_de = {linea.producto_id: i for i, linea in enumerate(lineas)}
+    with _transaccion():
+        productos = {}
+        for producto_id in sorted(indice_de):
+            try:
+                productos[producto_id] = _bloquear_producto(producto_id)
+            except ProductoNoEncontrado:
+                campo = f"lineas.{indice_de[producto_id]}.producto_id"
+                raise ProductoNoEncontrado(producto_id, campo) from None
+        entradas = [
+            _agregar_entrada(productos[ln.producto_id], proveedor, nro_factura, fecha_compra, ln)
+            for ln in lineas
+        ]
+    return entradas
 
 
 def registrar_salida(
