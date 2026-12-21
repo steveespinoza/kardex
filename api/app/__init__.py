@@ -1,6 +1,7 @@
 from flask import Flask
 from flask_cors import CORS
 
+from app import models  # noqa: F401  (registra los modelos para las migraciones)
 from app.config import Config
 from app.errors import registrar_manejadores
 from app.extensions import db, migrate
