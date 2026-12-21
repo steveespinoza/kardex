@@ -40,6 +40,13 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "N"]
 # Las excepciones de dominio usan nombres en español (StockInsuficiente), sin sufijo "Error".
 ignore = ["N818"]
 
+[tool.ruff.lint.per-file-ignores]
+# En las pruebas se usa "D" como alias corto de Decimal para leer los montos.
+"tests/**" = ["N817"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "tests"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"

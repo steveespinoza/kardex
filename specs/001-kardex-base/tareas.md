@@ -26,7 +26,7 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 
 ## Fase 3: Pruebas de la API (se escriben antes y deben fallar)
 
-- [ ] **T020** Crear `api/tests/unit/test_calculos.py`: promedio en primera y segunda entrada, costo de salida redondeado al céntimo, promedio sin cambios tras salida y vaciado que absorbe el residuo (CA-5, CA-6, CA-8; RN-8, RN-9, RN-11, RN-12).
+- [x] **T020** Crear `api/tests/unit/test_calculos.py`: promedio en primera y segunda entrada, costo de salida redondeado al céntimo, promedio sin cambios tras salida y vaciado que absorbe el residuo (CA-5, CA-6, CA-8; RN-8, RN-9, RN-11, RN-12).
 - [ ] **T021** [P] Crear `api/tests/integracion/test_productos.py`: código consecutivo y saldo cero, campos vacíos, nombre repetido sin mayúsculas ni espacios, lista con saldos actuales (CA-1, CA-2, CA-3, CA-15, CA-17).
 - [ ] **T022** [P] Crear `api/tests/integracion/test_entradas.py`: primera y segunda entrada, cantidad inválida parametrizada (0, -1, 2.5, "3", true), costo inválido (0, -1, 1.234), fecha futura, unidad/código/subtotal enviados por el cliente rechazados, factura repetida permitida, producto inexistente 404, montos como texto (CA-4, CA-5, CA-10, CA-11, CA-12, CA-18, CA-19; RN-3, RN-12).
 - [ ] **T023** [P] Crear `api/tests/integracion/test_salidas.py`: salida valorizada al promedio, rechazo por stock con verificación de que no se guardó nada, salida total deja saldo cero, salida con stock 0, cantidad inválida, fecha futura, producto inexistente (CA-6, CA-7, CA-8, CA-9, CA-10, CA-18; RN-3, RN-10).
