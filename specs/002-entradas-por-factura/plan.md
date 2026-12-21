@@ -95,7 +95,7 @@ Sin cambios ni migraciones. Cada línea genera una fila en `entrada` y otra en `
 | Caso | Qué verifica |
 |---|---|
 | CA-4 | Dos líneas generan dos entradas con códigos consecutivos en orden, las tres columnas de la cabecera iguales y los saldos 10 / 5.00 y 4 / 3.25 |
-| CA-9 | El kardex de Arroz muestra la entrada con `F001-123` |
+| CA-9 | El kardex de Arroz muestra la entrada de la factura con su código, cantidad, costo y saldo |
 | RN-7 | El mismo producto con stock previo: la línea aplica el promedio sobre el saldo vigente |
 | CA-6 | La línea 2 con cantidad 0 da 400 con `lineas.1.cantidad`, y no se creó ninguna entrada ni movimiento |
 | CA-7 | Un producto repetido da 400 `PRODUCTO_REPETIDO` con `lineas.1.producto_id`, sin guardar nada |

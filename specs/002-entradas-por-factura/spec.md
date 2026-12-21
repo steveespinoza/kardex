@@ -58,7 +58,7 @@ Cada entrada guardada tiene los mismos campos que en la spec 001; no cambia la f
 - [ ] **CA-6** Dado una factura con dos líneas donde la segunda tiene cantidad 0, cuando intento registrarla, entonces no se guarda ninguna entrada y el error se muestra junto al campo de esa línea.
 - [ ] **CA-7** Dado una factura con "Arroz" en dos líneas, cuando intento registrarla, entonces se rechaza indicando el producto repetido.
 - [ ] **CA-8** Dado una factura sin proveedor o con fecha posterior a hoy, cuando intento registrarla, entonces se rechaza y el error aparece junto al campo de la cabecera.
-- [ ] **CA-9** Dado el kardex de "Arroz" después de CA-4, cuando lo consulto, entonces muestra la entrada con la factura "F001-123" igual que cualquier otra entrada.
+- [ ] **CA-9** Dado el kardex de "Arroz" después de CA-4, cuando lo consulto, entonces muestra esa entrada con su código, cantidad, costo y saldo igual que cualquier otra entrada (el kardex no muestra el n.º de factura, como en la spec 001).
 - [ ] **CA-10** Dado una factura con 50 líneas, cuando intento agregar otra, entonces no se permite; y si la API recibe 51 líneas, la rechaza sin guardar nada.
 
 ## Fuera de alcance

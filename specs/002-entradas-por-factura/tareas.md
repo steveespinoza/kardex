@@ -9,8 +9,8 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 
 ## Fase 1: Pruebas de la API (se escriben antes y deben fallar)
 
-- [ ] **T001** Crear `api/tests/integracion/test_entradas_factura.py`: registro de dos líneas con códigos en orden y saldos, kardex con la factura, promedio sobre saldo vigente, todo o nada con línea inválida, producto repetido, cabecera inválida, 0 y 51 líneas, producto inexistente sin guardar la línea anterior, campos extra (CA-4, CA-6, CA-7, CA-8, CA-9, CA-10; RN-5, RN-6, RN-7).
-- [ ] **T002** Agregar a `api/tests/unit/test_esquemas.py` los tipos estrictos de `LineaFactura` (RN-3).
+- [x] **T001** Crear `api/tests/integracion/test_entradas_factura.py`: registro de dos líneas con códigos en orden y saldos, kardex con la factura, promedio sobre saldo vigente, todo o nada con línea inválida, producto repetido, cabecera inválida, 0 y 51 líneas, producto inexistente sin guardar la línea anterior, campos extra (CA-4, CA-6, CA-7, CA-8, CA-9, CA-10; RN-5, RN-6, RN-7).
+- [x] **T002** Agregar a `api/tests/unit/test_esquemas.py` los tipos estrictos de `LineaFactura` (RN-3).
 
 ## Fase 2: Implementación de la API
 
