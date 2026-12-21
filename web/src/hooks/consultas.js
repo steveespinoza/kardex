@@ -1,25 +1,44 @@
 /**
  * Datos del servidor con TanStack Query. Tras registrar, se invalidan las consultas
- * afectadas para que stock, saldos y listas se vuelvan a pedir a la API.
+ * afectadas (por prefijo: todas sus páginas) para que stock, saldos y listas se vuelvan
+ * a pedir a la API.
  */
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { listarCategorias, listarUnidades } from "../api/catalogos";
 import { registrarFactura } from "../api/entradas";
 import { obtenerKardex } from "../api/kardex";
 import { crearProducto, listarProductos } from "../api/productos";
 import { listarSalidas, registrarSalida } from "../api/salidas";
+import { MINIMO_CARACTERES, normalizar } from "../utils/busqueda";
 
 export const claves = {
   productos: ["productos"],
   salidas: ["salidas"],
+  kardex: ["kardex"],
   unidades: ["unidades"],
   categorias: ["categorias"],
-  kardex: (productoId) => ["kardex", String(productoId)],
 };
 
-export const useProductos = () =>
-  useQuery({ queryKey: claves.productos, queryFn: listarProductos });
+// Al cambiar de página se sigue viendo la anterior hasta que llega la nueva (sin parpadeo).
+const paginada = { placeholderData: keepPreviousData };
+
+export const useProductos = (pagina = 1) =>
+  useQuery({
+    queryKey: [...claves.productos, "lista", pagina],
+    queryFn: () => listarProductos({ pagina }),
+    ...paginada,
+  });
+
+/** Primera página de productos que coinciden con `q`, desde el 3.er carácter (spec 005, RN-9). */
+export function useBuscarProductos(q) {
+  const buscado = q.trim();
+  return useQuery({
+    queryKey: [...claves.productos, "busqueda", buscado],
+    queryFn: () => listarProductos({ q: buscado }),
+    enabled: normalizar(buscado).length >= MINIMO_CARACTERES,
+  });
+}
 
 // Unidades y categorías solo cambian fuera del sistema: basta con pedirlas una vez por visita.
 export const useUnidades = () =>
@@ -28,13 +47,21 @@ export const useUnidades = () =>
 export const useCategorias = () =>
   useQuery({ queryKey: claves.categorias, queryFn: listarCategorias, staleTime: Infinity });
 
-export const useSalidas = () => useQuery({ queryKey: claves.salidas, queryFn: listarSalidas });
-
-export const useKardex = (productoId) =>
+export const useSalidas = (pagina = 1) =>
   useQuery({
-    queryKey: claves.kardex(productoId),
-    queryFn: () => obtenerKardex(productoId),
+    queryKey: [...claves.salidas, pagina],
+    queryFn: () => listarSalidas(pagina),
+    ...paginada,
+  });
+
+export const useKardex = (productoId, pagina = 1) =>
+  useQuery({
+    queryKey: [...claves.kardex, String(productoId), pagina],
+    queryFn: () => obtenerKardex(productoId, pagina),
     enabled: Boolean(productoId),
+    // Solo se conserva la página anterior si es del mismo producto.
+    placeholderData: (anterior, consulta) =>
+      consulta?.queryKey[1] === String(productoId) ? anterior : undefined,
   });
 
 function useRegistro(mutationFn, afectadas) {
@@ -49,11 +76,11 @@ function useRegistro(mutationFn, afectadas) {
 export const useCrearProducto = () => useRegistro(crearProducto, [claves.productos]);
 
 export const useRegistrarFactura = () =>
-  useRegistro(registrarFactura, [claves.productos, ["kardex"]]);
+  useRegistro(registrarFactura, [claves.productos, claves.kardex]);
 
 export function useRegistrarSalida() {
   const cliente = useQueryClient();
-  const registro = useRegistro(registrarSalida, [claves.productos, claves.salidas, ["kardex"]]);
+  const registro = useRegistro(registrarSalida, [claves.productos, claves.salidas, claves.kardex]);
   return {
     ...registro,
     mutateAsync: (datos) =>

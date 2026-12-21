@@ -528,3 +528,25 @@ fieldset.formulario {
   margin-left: auto;
   max-width: 220px;
 }
+
+/* Paginación (spec 005) */
+
+.paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-3);
+  margin-top: var(--espacio-3);
+}
+
+.paginacion-texto {
+  margin: 0;
+  font-family: var(--fuente-mono);
+  font-size: var(--texto-14);
+}
+
+.kardex-resumen {
+  margin: 0 0 var(--espacio-3);
+  font-size: var(--texto-14);
+}
