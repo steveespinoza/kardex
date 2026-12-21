@@ -142,4 +142,3 @@ Los pasos 4 y 5 solo existen para que la migración no falle si quedan productos
 - **Despliegue.** Render aplica la migración al arrancar (`db upgrade` en el startCommand). La API y la web deben desplegarse juntas: la web anterior envía `categoria` como texto y la API nueva la rechazaría.
 - **Documentos.**
   - `ARQUITECTURA.md` (modelo de `producto` y la tabla nueva) y `README.md` (endpoints) se actualizan en este PR.
-  - La regla «unidad y categoría en texto libre» de `CLAUDE.md` (local) también se actualiza.
