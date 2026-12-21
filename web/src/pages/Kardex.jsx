@@ -30,7 +30,7 @@ const columnasMovimiento = (tipo) => [
 ];
 
 const columnas = [
-  { clave: "fecha", titulo: "Fecha", render: (m) => fecha(m.fecha) },
+  { clave: "fecha", titulo: "Fecha", cifra: true, render: (m) => fecha(m.fecha) },
   { clave: "codigo", titulo: "Código" },
   {
     clave: "tipo",

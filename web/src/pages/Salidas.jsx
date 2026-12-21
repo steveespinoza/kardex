@@ -19,7 +19,7 @@ const valoresIniciales = () => ({ producto_id: "", fecha_salida: hoyIso(), canti
 
 const columnas = [
   { clave: "codigo", titulo: "Código" },
-  { clave: "fecha_salida", titulo: "Fecha", render: (s) => fecha(s.fecha_salida) },
+  { clave: "fecha_salida", titulo: "Fecha", cifra: true, render: (s) => fecha(s.fecha_salida) },
   { clave: "producto_nombre", titulo: "Producto" },
   { clave: "cantidad", titulo: "Cantidad", numerica: true },
   { clave: "unidad", titulo: "Unidad" },
@@ -91,6 +91,7 @@ export default function Salidas() {
         </FormField>
         <FormField id="stock" etiqueta="Stock disponible">
           <input
+            className="cifra"
             value={elegido ? `${elegido.stock} ${elegido.unidad}` : ""}
             readOnly
             tabIndex={-1}

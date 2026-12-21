@@ -33,7 +33,7 @@ const valoresIniciales = () => ({
 
 const columnas = [
   { clave: "codigo", titulo: "Código" },
-  { clave: "fecha_compra", titulo: "Fecha", render: (e) => fecha(e.fecha_compra) },
+  { clave: "fecha_compra", titulo: "Fecha", cifra: true, render: (e) => fecha(e.fecha_compra) },
   { clave: "producto_nombre", titulo: "Producto" },
   { clave: "proveedor", titulo: "Proveedor" },
   { clave: "nro_factura", titulo: "Factura" },
@@ -134,7 +134,12 @@ export default function Entradas() {
           />
         </FormField>
         <FormField id="subtotal" etiqueta="Subtotal">
-          <input value={subtotalVisible ? moneda(subtotalVisible) : ""} readOnly tabIndex={-1} />
+          <input
+            className="cifra"
+            value={subtotalVisible ? moneda(subtotalVisible) : ""}
+            readOnly
+            tabIndex={-1}
+          />
         </FormField>
         <button className="boton" type="submit" disabled={registrar.isPending}>
           Registrar entrada

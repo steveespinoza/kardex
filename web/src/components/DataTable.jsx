@@ -1,8 +1,14 @@
 /**
  * Tabla con estados de carga, error y vacío.
- * columnas: [{ clave, titulo, numerica?, render?(fila) }]
+ * columnas: [{ clave, titulo, numerica?, cifra?, render?(fila) }]
+ * numerica: alinea a la derecha; cifra: fuente para cifras sin alinear (p. ej. fechas).
  * grupos (opcional): [{ titulo, columnas }] para una fila de encabezado agrupado.
  */
+function claseCelda(columna) {
+  if (columna.numerica) return "numero";
+  return columna.cifra ? "cifra" : undefined;
+}
+
 export default function DataTable({
   titulo,
   columnas,
@@ -55,7 +61,7 @@ export default function DataTable({
           {filas.map((fila) => (
             <tr key={fila[claveFila]}>
               {columnas.map((c) => (
-                <td key={c.clave} className={c.numerica ? "numero" : undefined}>
+                <td key={c.clave} className={claseCelda(c)}>
                   {c.render ? c.render(fila) : fila[c.clave]}
                 </td>
               ))}

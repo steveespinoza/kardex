@@ -18,6 +18,16 @@ describe("DataTable", () => {
     expect(screen.getByRole("columnheader", { name: "Valor" })).toHaveClass("numero");
   });
 
+  test("las columnas de cifras sin alinear llevan la clase cifra", () => {
+    render(
+      <DataTable
+        columnas={[{ clave: "fecha", titulo: "Fecha", cifra: true }]}
+        filas={[{ id: 1, fecha: "20/12/2026" }]}
+      />,
+    );
+    expect(screen.getByRole("cell", { name: "20/12/2026" })).toHaveClass("cifra");
+  });
+
   test("estado de carga", () => {
     render(<DataTable columnas={columnas} cargando />);
     expect(screen.getByRole("status")).toHaveTextContent("Cargando");
