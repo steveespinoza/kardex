@@ -8,6 +8,7 @@ Sistema web de control de inventario (kardex) para una tienda. Registra producto
 - **Entradas por factura:** el proveedor, el n.º de factura y la fecha de compra se escriben una vez y debajo se agregan hasta 50 productos (cantidad entera y costo unitario en soles sin IGV). Cada producto se guarda como una entrada con su propio código; se registran todas o ninguna.
 - **Salidas:** código automático, producto, fecha de salida y cantidad. Una salida que supere el stock disponible se rechaza.
 - **Kardex:** movimientos por producto con saldos en cantidad, costo promedio y valor.
+- **Buscador de productos:** en Entradas, Salidas y Kardex el producto se busca escribiendo al menos 3 caracteres de su nombre o código, sin distinguir mayúsculas ni tildes.
 
 ## Stack
 

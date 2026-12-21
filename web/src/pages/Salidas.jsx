@@ -1,9 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import Alert from "../components/Alert";
+import BuscadorProducto from "../components/BuscadorProducto";
 import DataTable from "../components/DataTable";
 import FormField from "../components/FormField";
 import Moneda from "../components/Moneda";
@@ -79,16 +80,22 @@ export default function Salidas() {
       <h2>Salidas</h2>
       <Alert tipo={mensaje?.tipo}>{mensaje?.texto}</Alert>
       <form className="formulario" onSubmit={enviar} noValidate>
-        <FormField id="producto_id" etiqueta="Producto" error={errors.producto_id?.message}>
-          <select {...register("producto_id")}>
-            <option value="">Selecciona…</option>
-            {productos.data?.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.nombre}
-              </option>
-            ))}
-          </select>
-        </FormField>
+        <Controller
+          control={control}
+          name="producto_id"
+          render={({ field }) => (
+            <FormField id="producto_id" etiqueta="Producto" error={errors.producto_id?.message}>
+              <BuscadorProducto
+                ref={field.ref}
+                productos={productos.data}
+                cargando={productos.isPending}
+                valor={field.value}
+                onCambiar={field.onChange}
+                onBlur={field.onBlur}
+              />
+            </FormField>
+          )}
+        />
         <FormField id="stock" etiqueta="Stock disponible">
           <input
             className="cifra"

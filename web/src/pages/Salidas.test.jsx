@@ -2,26 +2,25 @@ import { screen, within } from "@testing-library/react";
 
 import { respuestas, responder } from "../test/manejadores";
 import { renderizar } from "../test/renderizar";
+import { elegirProducto } from "../test/elegirProducto";
 import { servidor } from "../test/servidor";
 import { hoyIso } from "../utils/formato";
 import Salidas from "./Salidas";
 
 async function abrir({ productos = respuestas.productos, manejadores = [] } = {}) {
   servidor.use(responder.productos(productos), responder.salidas(), ...manejadores);
-  const vista = renderizar(<Salidas />);
-  await screen.findByRole("option", { name: "Arroz" });
-  return vista;
+  return renderizar(<Salidas />);
 }
 
 async function retirar(usuario, producto, cantidad) {
-  await usuario.selectOptions(screen.getByLabelText("Producto"), producto);
+  await elegirProducto(usuario, screen.getByLabelText("Producto"), producto);
   await usuario.type(screen.getByLabelText("Cantidad a retirar"), cantidad);
   await usuario.click(screen.getByRole("button", { name: "Registrar salida" }));
 }
 
-test("muestra el stock disponible del producto elegido (CA-13)", async () => {
+test("muestra el stock disponible del producto elegido (CA-13; CA-11 de 003)", async () => {
   const { usuario } = await abrir();
-  await usuario.selectOptions(screen.getByLabelText("Producto"), "Arroz");
+  await elegirProducto(usuario, screen.getByLabelText("Producto"), "Arroz");
   expect(screen.getByLabelText("Stock disponible")).toHaveValue("15 kg");
 });
 
@@ -53,7 +52,7 @@ test("muestra el rechazo por stock de la API sin borrar el formulario (CA-7)", a
     "La cantidad solicitada (16) supera el stock disponible (15).",
   );
   expect(screen.getByLabelText("Cantidad a retirar")).toHaveValue(16);
-  expect(screen.getByLabelText("Producto")).toHaveValue("1");
+  expect(screen.getByLabelText("Producto")).toHaveValue("Arroz");
 });
 
 test("avisa sin enviar cuando la cantidad supera el stock mostrado (CA-9)", async () => {
@@ -68,4 +67,18 @@ test("lista las salidas con su costo", async () => {
   await abrir();
   const fila = (await screen.findByRole("cell", { name: "S-0001" })).closest("tr");
   expect(within(fila).getByText("S/ 27.50")).toBeInTheDocument();
+});
+
+test("un producto escrito sin elegirlo no muestra stock ni se envía (CA-8 de 003)", async () => {
+  const capturado = {};
+  const { usuario } = await abrir({
+    manejadores: [responder.post("/api/salidas", respuestas.salida_creada, 201, capturado)],
+  });
+  await usuario.type(screen.getByLabelText("Producto"), "arroz");
+  await usuario.type(screen.getByLabelText("Cantidad a retirar"), "1");
+  await usuario.click(screen.getByRole("button", { name: "Registrar salida" }));
+
+  expect(screen.getByLabelText("Stock disponible")).toHaveValue("");
+  expect(screen.getByLabelText("Producto")).toHaveAccessibleDescription("Selecciona un producto");
+  expect(capturado.cuerpo).toBeUndefined();
 });

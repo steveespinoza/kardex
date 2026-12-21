@@ -2,6 +2,7 @@ import { fireEvent, screen } from "@testing-library/react";
 
 import { respuestas, responder } from "../test/manejadores";
 import { renderizar } from "../test/renderizar";
+import { elegirProducto } from "../test/elegirProducto";
 import { servidor } from "../test/servidor";
 import { hoyIso } from "../utils/formato";
 import Entradas from "./Entradas";
@@ -10,9 +11,7 @@ const RUTA = "/api/entradas/factura";
 
 async function abrir(...manejadores) {
   servidor.use(responder.productos(), ...manejadores);
-  const vista = renderizar(<Entradas />);
-  await screen.findAllByRole("option", { name: "Arroz" });
-  return vista;
+  return renderizar(<Entradas />);
 }
 
 const campo = (nombre, linea) => screen.getByLabelText(`${nombre} (línea ${linea})`);
@@ -23,7 +22,7 @@ async function completarCabecera(usuario) {
 }
 
 async function completarLinea(usuario, linea, { producto = "Arroz", cantidad, costo }) {
-  await usuario.selectOptions(campo("Producto", linea), producto);
+  await elegirProducto(usuario, campo("Producto", linea), producto);
   if (cantidad) await usuario.type(campo("Cantidad", linea), cantidad);
   if (costo) await usuario.type(campo("Costo unitario", linea), costo);
 }
@@ -182,4 +181,19 @@ test("no permite más de 50 líneas (CA-10)", async () => {
 
   expect(await screen.findByLabelText("Producto (línea 50)")).toBeInTheDocument();
   expect(boton).toBeDisabled();
+});
+
+test("un producto escrito sin elegirlo de las sugerencias no cuenta (CA-8 de 003)", async () => {
+  const capturado = {};
+  const { usuario } = await abrir(responder.post(RUTA, respuestas.factura_creada, 201, capturado));
+  await completarCabecera(usuario);
+  await usuario.type(campo("Producto", 1), "arroz");
+  await usuario.type(campo("Cantidad", 1), "1");
+  await usuario.type(campo("Costo unitario", 1), "1.00");
+  await registrar(usuario);
+
+  expect(campo("Producto", 1)).toHaveAccessibleDescription("Selecciona un producto");
+  expect(campo("Producto", 1)).toHaveFocus();
+  expect(campo("Unidad", 1)).toHaveValue("");
+  expect(capturado.cuerpo).toBeUndefined();
 });
