@@ -1,7 +1,7 @@
 # Especificación: Kardex base
 
 - **ID:** 001
-- **Estado:** aprobada
+- **Estado:** implementada
 - **Fecha:** 2026-12-20
 
 ## Objetivo

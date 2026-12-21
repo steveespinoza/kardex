@@ -34,3 +34,28 @@ test("informa cuando no hay conexión", async () => {
   const error = await registrarSalida({}).catch((e) => e);
   expect(error.codigo).toBe("SIN_CONEXION");
 });
+
+describe("VITE_API_URL", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  test.each(["https://kardex-api.onrender.com", "https://kardex-api.onrender.com/"])(
+    "llama a la API externa sin duplicar la barra (%s)",
+    async (base) => {
+      vi.stubEnv("VITE_API_URL", base);
+      vi.resetModules();
+      let pedida;
+      servidor.use(
+        http.get("https://kardex-api.onrender.com/api/productos", ({ request }) => {
+          pedida = request.url;
+          return HttpResponse.json([]);
+        }),
+      );
+      const { listarProductos } = await import("./productos");
+      await listarProductos();
+      expect(pedida).toBe("https://kardex-api.onrender.com/api/productos");
+    },
+  );
+});

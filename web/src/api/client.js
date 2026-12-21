@@ -1,6 +1,7 @@
 /** Cliente HTTP de la API. Convierte el formato de error de la API en ErrorApi. */
 
-const BASE = import.meta.env.VITE_API_URL || "";
+// URL de la API en otro dominio (p. ej. Render). Vacía: mismo origen (/api por proxy).
+const BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
 export class ErrorApi extends Error {
   constructor(status, { codigo = "ERROR", mensaje = "Ocurrió un error.", detalle = {} } = {}) {

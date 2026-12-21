@@ -7,6 +7,7 @@
   1. `feature/001-api` — fases 1 a 4 (API completa con pruebas)
   2. `feature/001-web` — fase 5 (interfaz React)
   3. `feature/001-despliegue` — fases 6 y 7 (contenedores, verificación y cierre)
+  4. `chore/despliegue-render` — fase 6b (Render + Vercel) y cierre (T072)
 
 Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en el cuerpo). Las marcadas con [P] pueden hacerse en paralelo con las demás [P] de su fase porque no tocan los mismos archivos. Entre paréntesis, los criterios de aceptación (CA) o reglas (RN) que cubre.
 
@@ -56,17 +57,25 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 - [x] **T048** Escribir `pages/Kardex.test.jsx` (columnas Entrada / Salida / Saldo con los valores de CA-4 a CA-6) y luego implementar `pages/Kardex.jsx` (CA-14).
 - [x] **T049** Ejecutar lint, pruebas y build, y documentar en `README.md` cómo correr la web y sus pruebas. → **Abrir PR de `feature/001-web`.**
 
-## Fase 6: Contenedores
+## Fase 6: Contenedores (opción local)
 
-- [ ] **T060** [P] Crear `api/Dockerfile` (Python 3.12, gunicorn) con un arranque que ejecuta `flask db upgrade` antes de servir.
+Docker quedó como opción local, no como despliegue (ver plan, Infraestructura). Los archivos existen pero no se ejecutaron porque no hay Docker instalado; estas casillas se marcan cuando alguien lo pruebe.
+
+- [ ] **T060** [P] Crear `api/Dockerfile` (Python 3.13, gunicorn) con un arranque que ejecuta `flask db upgrade` antes de servir.
 - [ ] **T061** [P] Crear `web/Dockerfile` (build con Node 24 LTS) y `web/nginx.conf` que sirve la web y reenvía `/api` a la API.
 - [ ] **T062** Añadir los servicios `api` y `web` a `docker-compose.yml`. *Verificable:* `docker compose up --build` deja la aplicación accesible en el navegador con la base vacía.
+
+## Fase 6b: Despliegue en Render y Vercel
+
+- [x] **T063** [P] Crear `render.yaml` con el web service de la API (Python 3.13, plan `0.5c-512mb`, región `virginia`, migraciones en `preDeployCommand`, gunicorn en `$PORT`, salud en `/api/productos`) y `DATABASE_URL`/`CORS_ORIGINS` a completar en el panel. *Verificable:* el arranque de gunicorn y las migraciones funcionan con los mismos comandos en local (o en Linux).
+- [x] **T064** [P] Crear `web/vercel.json` (rutas del cliente a `index.html`) y aceptar `VITE_API_URL` con o sin `/` final, con prueba.
+- [x] **T065** Documentar en `README.md` el despliegue paso a paso (Neon, Render, Vercel y orden para configurar `VITE_API_URL` y `CORS_ORIGINS`).
 
 ## Fase 7: Cierre
 
 - [x] **T070** Recorrer manualmente los criterios CA-1 a CA-20 sobre la aplicación levantada con Docker Compose y marcar cada casilla en `spec.md`. *Hecho el 2026-12-20 con la API en su entorno virtual y la web compilada para producción (`npm run build` + `npm run preview`), sobre la base de pruebas; falta repetirlo con Docker Compose junto con T062.*
 - [x] **T071** Completar `README.md` con el arranque completo (`docker compose up --build`) y retirar `index.html` (prototipo) si ya no aporta.
-- [ ] **T072** Cambiar el estado de la especificación a `implementada` y marcar todas las tareas de este archivo. → **Abrir PR de `feature/001-despliegue`.**
+- [x] **T072** Cambiar el estado de la especificación a `implementada` y marcar las tareas de este archivo (las de la fase 6 quedan opcionales). → **Abrir PR de `chore/despliegue-render`.**
 
 ## Cobertura de criterios de aceptación
 

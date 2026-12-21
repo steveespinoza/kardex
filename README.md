@@ -11,11 +11,11 @@ Sistema web de control de inventario (kardex) para una tienda. Registra producto
 
 ## Stack
 
-| Capa | Tecnología |
-|---|---|
-| Frontend | React (JavaScript/JSX) + Vite |
-| API | Flask (Python) |
-| Base de datos | PostgreSQL |
+| Capa | Tecnología | Producción |
+|---|---|---|
+| Frontend | React (JavaScript/JSX) + Vite | Vercel |
+| API | Flask (Python) | Render |
+| Base de datos | PostgreSQL | Neon |
 
 El diseño técnico está en [ARQUITECTURA.md](ARQUITECTURA.md).
 
@@ -30,7 +30,31 @@ Cada funcionalidad pasa por cuatro artefactos dentro de `specs/NNN-nombre/`, en 
 
 Las plantillas están en [specs/_plantillas](specs/_plantillas) y los principios que toda especificación debe respetar, en [specs/constitucion.md](specs/constitucion.md).
 
-## Arranque completo con Docker
+## Despliegue (Render + Vercel + Neon)
+
+La API se despliega en Render con [`render.yaml`](render.yaml), la web en Vercel y la base en Neon. Orden recomendado:
+
+1. **Neon — base de producción.** Crear una rama nueva (por ejemplo `produccion`), separada de las de desarrollo y pruebas, y copiar su cadena de conexión **sin pooling** (el host no lleva `-pooler`).
+2. **Render — API.** *New → Blueprint*, elegir este repositorio y completar las variables que se piden:
+   - `DATABASE_URL`: la cadena del paso 1.
+   - `CORS_ORIGINS`: de momento puede quedar vacía; se completa en el paso 4.
+
+   El Blueprint crea el servicio `kardex-api` (Python 3.13, plan de USD 7 al mes con 512 MB, región Virginia). Antes de cada despliegue aplica las migraciones (`flask --app wsgi db upgrade`) y luego arranca gunicorn. Al terminar, anotar su URL (por ejemplo `https://kardex-api.onrender.com`) y comprobar que `<url>/api/productos` responde `[]`.
+3. **Vercel — web.** *Add New → Project*, importar este repositorio y configurar:
+   - **Root Directory:** `web` (Vercel detecta Vite: `npm run build` y publica `dist/`).
+   - **Variable de entorno** `VITE_API_URL` = la URL de Render del paso 2.
+
+   Al terminar, anotar el dominio de producción (por ejemplo `https://kardex.vercel.app`).
+4. **Render — permitir la web.** En el servicio, *Environment* → `CORS_ORIGINS` = el dominio de Vercel del paso 3 (varios, separados por comas). Guardar; Render vuelve a desplegar.
+5. **Probar:** abrir la web, crear un producto y registrar una entrada.
+
+Notas:
+- `VITE_API_URL` se lee al **compilar**: si cambia la URL de la API, hay que volver a desplegar la web en Vercel.
+- Las vistas previas de Vercel (URLs por rama) tienen otro dominio; para usarlas contra la API hay que añadirlas a `CORS_ORIGINS`.
+- El plan gratuito de Render no sirve aquí: apaga la API tras 15 minutos sin tráfico (la siguiente petición tarda cerca de un minuto) y no ejecuta el comando de migraciones previo al despliegue.
+- Ningún secreto va al repositorio: `DATABASE_URL` vive solo en el panel de Render.
+
+## Arranque local con Docker (opcional)
 
 Con [Docker](https://docs.docker.com/get-docker/) instalado, desde la raíz del repositorio:
 
@@ -44,7 +68,7 @@ La API aplica las migraciones al arrancar y la web (nginx) reenvía `/api` a la 
 
 ## Desarrollo de la API
 
-Requisitos: Python 3.12 o superior y dos bases PostgreSQL, una para desarrollo y otra exclusiva para pruebas (las pruebas borran sus datos). Se usa PostgreSQL gestionado en Neon con la cadena de conexión **sin pooling**; como alternativa local, `docker compose up -d db` levanta un PostgreSQL en `postgresql://kardex:kardex@localhost:5432/kardex`.
+Requisitos: Python 3.13 (mínimo 3.12) y dos bases PostgreSQL, una para desarrollo y otra exclusiva para pruebas (las pruebas borran sus datos). Se usa PostgreSQL gestionado en Neon con la cadena de conexión **sin pooling**; como alternativa local, `docker compose up -d db` levanta un PostgreSQL en `postgresql://kardex:kardex@localhost:5432/kardex`.
 
 ```bash
 cd api

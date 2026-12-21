@@ -14,12 +14,18 @@ def _url_bd(variable: str) -> str | None:
     return url
 
 
+def _origenes(valor: str) -> list[str]:
+    """Orígenes permitidos para CORS, separados por comas. Tolera espacios y "/" final,
+    porque el navegador envía el origen sin barra (https://kardex.vercel.app)."""
+    return [o.strip().rstrip("/") for o in valor.split(",") if o.strip()]
+
+
 class Config:
     SQLALCHEMY_DATABASE_URI = _url_bd("DATABASE_URL")
     # Neon suspende la base tras un tiempo sin uso: se verifica la conexión antes de usarla.
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 300}
     APP_TIMEZONE = os.environ.get("APP_TIMEZONE", "America/Lima")
-    CORS_ORIGINS = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]
+    CORS_ORIGINS = _origenes(os.environ.get("CORS_ORIGINS", ""))
     TESTING = False
 
 
