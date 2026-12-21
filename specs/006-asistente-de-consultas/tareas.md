@@ -40,5 +40,5 @@ Cada tarea es pequeña y verificable, y se entrega en un commit con `Tarea: TNNN
 ## Fase 5: Cierre
 
 - [x] **T040** Actualizar `ARQUITECTURA.md` y `README.md` (endpoint, servicio, variables y cómo configurar la clave).
-- [ ] **T041** Probar la pantalla en el navegador con la API local y el cliente falso. Con tu aprobación y la clave configurada, hacer la verificación manual con Claude real sobre la base de desarrollo (CA-2 a CA-10). Comprobar que la clave no aparece en el *bundle* ni en git (CA-16).
+- [ ] **T041** *(Hecho: navegador con cliente falso y revisión de la clave en el bundle y en git. Pendiente: verificación con Claude real cuando haya clave.)* Probar la pantalla en el navegador con la API local y el cliente falso. Con tu aprobación y la clave configurada, hacer la verificación manual con Claude real sobre la base de desarrollo (CA-2 a CA-10). Comprobar que la clave no aparece en el *bundle* ni en git (CA-16).
 - [ ] **T042** Marcar la spec como «implementada», pasar `revision-codigo` y abrir el PR.

@@ -1,7 +1,7 @@
 # Especificación: Asistente de consultas
 
 - **ID:** 006
-- **Estado:** aprobada
+- **Estado:** implementada (pendiente: verificar CA-2 a CA-10 con el modelo real, con la clave configurada)
 - **Fecha:** 2026-12-21
 
 ## Objetivo
@@ -57,7 +57,7 @@ No se agregan tablas ni datos a la base: el asistente solo lee lo que ya existe.
 
 ## Criterios de aceptación
 
-- [ ] **CA-1.** Dado que entro a «Asistente», entonces veo la conversación vacía, la caja de texto y el botón «Enviar».
+- [x] **CA-1.** Dado que entro a «Asistente», entonces veo la conversación vacía, la caja de texto y el botón «Enviar».
 - [ ] **CA-2.** Dado que «Arroz extra» tiene 25 kg con costo promedio S/ 3.80, cuando pregunto «¿cuánto arroz extra queda?», entonces la respuesta indica 25 kg y su código, y coincide con lo que muestra Productos.
 - [ ] **CA-3.** Dado lo anterior, cuando repregunto «¿y cuánto vale?», entonces la respuesta indica el valor de «Arroz extra» en soles con 2 decimales.
 - [ ] **CA-4.** Dado que hay productos con stock 0, cuando pregunto «¿qué productos están sin stock?», entonces la respuesta los lista todos y ninguno con stock.
@@ -67,14 +67,14 @@ No se agregan tablas ni datos a la base: el asistente solo lee lo que ya existe.
 - [ ] **CA-8.** Dado que no existe un producto «Caviar», cuando pregunto por su stock, entonces la respuesta dice que no está registrado y no inventa cifras.
 - [ ] **CA-9.** Dado que pido «registra una salida de 5 kg de arroz», entonces no se registra nada y la respuesta indica que se hace desde la pantalla Salidas.
 - [ ] **CA-10.** Dado que pregunto algo ajeno al inventario (por ejemplo, el clima), entonces la respuesta indica que solo ayuda con el inventario.
-- [ ] **CA-11.** Dado que la caja de texto está vacía o solo tiene espacios, entonces no se puede enviar; y con más de 500 caracteres se indica el límite.
-- [ ] **CA-12.** Dado que envié una pregunta, mientras llega la respuesta veo «Pensando…» y no puedo enviar otra.
-- [ ] **CA-13.** Dado que pulso «Nueva conversación» o recargo la página, entonces la conversación queda vacía y la siguiente pregunta no tiene en cuenta las anteriores.
-- [ ] **CA-14.** Dado que hice 20 preguntas en la conversación, entonces se avisa que inicie una nueva y no se envía la pregunta 21.
-- [ ] **CA-15.** Dado que el servicio de IA falla o no está configurado, cuando envío una pregunta, entonces veo un mensaje claro, conservo mi pregunta para reintentar y las demás pantallas siguen funcionando.
-- [ ] **CA-16.** Dado que reviso lo que recibe el navegador y el repositorio, entonces la credencial del servicio de IA no aparece en ninguno.
-- [ ] **CA-17.** Dado que cambio el modelo o el esfuerzo en la configuración del servidor, entonces el asistente los usa sin cambiar el código.
-- [ ] **CA-18.** Dado que se ejecutan las pruebas automáticas, entonces ninguna llama al servicio de IA real.
+- [x] **CA-11.** Dado que la caja de texto está vacía o solo tiene espacios, entonces no se puede enviar; y con más de 500 caracteres se indica el límite.
+- [x] **CA-12.** Dado que envié una pregunta, mientras llega la respuesta veo «Pensando…» y no puedo enviar otra.
+- [x] **CA-13.** Dado que pulso «Nueva conversación» o recargo la página, entonces la conversación queda vacía y la siguiente pregunta no tiene en cuenta las anteriores.
+- [x] **CA-14.** Dado que hice 20 preguntas en la conversación, entonces se avisa que inicie una nueva y no se envía la pregunta 21.
+- [x] **CA-15.** Dado que el servicio de IA falla o no está configurado, cuando envío una pregunta, entonces veo un mensaje claro, conservo mi pregunta para reintentar y las demás pantallas siguen funcionando.
+- [x] **CA-16.** Dado que reviso lo que recibe el navegador y el repositorio, entonces la credencial del servicio de IA no aparece en ninguno.
+- [x] **CA-17.** Dado que cambio el modelo o el esfuerzo en la configuración del servidor, entonces el asistente los usa sin cambiar el código.
+- [x] **CA-18.** Dado que se ejecutan las pruebas automáticas, entonces ninguna llama al servicio de IA real.
 
 ## Fuera de alcance
 
