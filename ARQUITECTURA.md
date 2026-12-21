@@ -110,6 +110,8 @@ docker-compose.yml
 ```
 Variables en `.env` (no versionado; `.env.example` sí): `DATABASE_URL`, `APP_TIMEZONE`, `CORS_ORIGINS`, `VITE_API_URL`. Migraciones con `flask db upgrade` al iniciar.
 
+**Entorno de desarrollo:** PostgreSQL gestionado en Neon (rama `main` para desarrollo, rama `test` para pruebas), con la cadena de conexión sin pooling para que funcionen transacciones y `FOR UPDATE`. El servicio `db` de docker-compose queda como alternativa local.
+
 ## 8. Pruebas
 - pytest unitarias: cálculo del promedio ponderado, secuencia entrada/salida.
 - pytest de integración (BD de pruebas): salida que excede stock → 409; dos salidas concurrentes.
