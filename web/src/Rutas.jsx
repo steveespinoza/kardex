@@ -1,5 +1,6 @@
 import { Navigate, NavLink, Route, Routes } from "react-router";
 
+import Asistente from "./pages/Asistente";
 import Entradas from "./pages/Entradas";
 import Kardex from "./pages/Kardex";
 import Productos from "./pages/Productos";
@@ -10,6 +11,7 @@ const SECCIONES = [
   { ruta: "/entradas", nombre: "Entradas", Pagina: Entradas },
   { ruta: "/salidas", nombre: "Salidas", Pagina: Salidas },
   { ruta: "/kardex", nombre: "Kardex", Pagina: Kardex },
+  { ruta: "/asistente", nombre: "Asistente", Pagina: Asistente },
 ];
 
 export default function Rutas() {

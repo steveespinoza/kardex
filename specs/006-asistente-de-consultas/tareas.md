@@ -34,8 +34,8 @@ Cada tarea es pequeña y verificable, y se entrega en un commit con `Tarea: TNNN
 
 ## Fase 4: Interfaz web
 
-- [ ] **T030** Crear `api/asistente.js`, `usePreguntar` y el manejador MSW de `POST /api/asistente`, y escribir `pages/Asistente.test.jsx` (debe fallar) (CA-1, CA-11 a CA-15).
-- [ ] **T031** Crear `pages/Asistente.jsx`, agregar la ruta y el menú en `Rutas.jsx` (y su prueba) y los estilos de la conversación con la paleta vintage (RN-1 a RN-6, RN-13). *Verificable:* pasa T030 y `npm run verificar`.
+- [x] **T030** Crear `api/asistente.js`, `usePreguntar` y el manejador MSW de `POST /api/asistente`, y escribir `pages/Asistente.test.jsx` (debe fallar) (CA-1, CA-11 a CA-15).
+- [x] **T031** Crear `pages/Asistente.jsx`, agregar la ruta y el menú en `Rutas.jsx` (y su prueba) y los estilos de la conversación con la paleta vintage (RN-1 a RN-6, RN-13). *Verificable:* pasa T030 y `npm run verificar`.
 
 ## Fase 5: Cierre
 
