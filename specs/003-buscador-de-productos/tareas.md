@@ -13,7 +13,7 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 
 ## Fase 2: Componente
 
-- [ ] **T010** Escribir `web/src/components/BuscadorProducto.test.jsx` y luego `components/BuscadorProducto.jsx` con el patrón combobox, avisos y teclado, más sus estilos en `estilos.css` (RN-5 a RN-7, RN-9; CA-1, CA-2, CA-5, CA-7, CA-9, CA-13).
+- [x] **T010** Escribir `web/src/components/BuscadorProducto.test.jsx` y luego `components/BuscadorProducto.jsx` con el patrón combobox, avisos y teclado, más sus estilos en `estilos.css` (RN-5 a RN-7, RN-9; CA-1, CA-2, CA-5, CA-7, CA-9, CA-13).
 
 ## Fase 3: Pantallas
 

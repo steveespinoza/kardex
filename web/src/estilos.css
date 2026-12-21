@@ -188,6 +188,54 @@ input[readonly] {
   border-radius: var(--radio-sm);
 }
 
+/* Buscador de productos: la lista ocupa espacio (no flota) para no quedar recortada en tablas */
+.buscador {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.buscador-lista {
+  list-style: none;
+  margin: var(--espacio-1) 0 0;
+  padding: var(--espacio-1);
+  max-height: 12rem;
+  overflow-y: auto;
+  background: var(--color-campo);
+  border-radius: var(--radio-sm);
+  box-shadow: var(--bisel-adentro);
+}
+
+.buscador-opcion {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--espacio-1) var(--espacio-2);
+  padding: var(--espacio-1) var(--espacio-2);
+  border-radius: var(--radio-sm);
+  cursor: pointer;
+}
+
+/* Opción activa: blanco sobre verde azulado (4.8:1) */
+.buscador-opcion[aria-selected="true"],
+.buscador-opcion:hover {
+  background: var(--color-primario);
+  color: var(--color-sobre-primario);
+}
+
+.buscador-detalle {
+  font-family: var(--fuente-mono);
+  font-size: var(--texto-12);
+}
+
+.buscador-aviso {
+  font-size: var(--texto-12);
+}
+
+.buscador-aviso:not(:empty) {
+  margin-top: var(--espacio-1);
+}
+
 /* Foco: anillo teal separado por un anillo blanco, visible sobre plata y sobre blanco */
 :focus-visible {
   outline: 2px solid var(--color-primario);
