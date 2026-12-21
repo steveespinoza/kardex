@@ -6,8 +6,16 @@ from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 
+def _url_bd(variable: str) -> str | None:
+    """Acepta la cadena tal como la entrega el proveedor y usa el driver psycopg 3."""
+    url = os.environ.get(variable)
+    if url and url.startswith(("postgresql://", "postgres://")):
+        url = "postgresql+psycopg://" + url.split("://", 1)[1]
+    return url
+
+
 class Config:
-    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL")
+    SQLALCHEMY_DATABASE_URI = _url_bd("DATABASE_URL")
     # Neon suspende la base tras un tiempo sin uso: se verifica la conexión antes de usarla.
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 300}
     APP_TIMEZONE = os.environ.get("APP_TIMEZONE", "America/Lima")
@@ -16,5 +24,5 @@ class Config:
 
 
 class TestConfig(Config):
-    SQLALCHEMY_DATABASE_URI = os.environ.get("TEST_DATABASE_URL")
+    SQLALCHEMY_DATABASE_URI = _url_bd("TEST_DATABASE_URL")
     TESTING = True
