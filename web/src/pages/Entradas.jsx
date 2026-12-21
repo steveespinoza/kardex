@@ -1,9 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useFieldArray, useForm, useWatch } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import Alert from "../components/Alert";
+import BuscadorProducto from "../components/BuscadorProducto";
 import FormField from "../components/FormField";
 import { useProductos, useRegistrarFactura } from "../hooks/consultas";
 import { aplicarErroresDelServidor } from "../utils/errores";
@@ -139,21 +140,27 @@ export default function Entradas() {
                 return (
                   <tr key={field.id}>
                     <td>
-                      <FormField
-                        id={`lineas-${i}-producto`}
-                        etiqueta={`Producto (línea ${n})`}
-                        error={error?.producto_id?.message}
-                        etiquetaOculta
-                      >
-                        <select {...register(`lineas.${i}.producto_id`)}>
-                          <option value="">Selecciona…</option>
-                          {productos.data?.map((p) => (
-                            <option key={p.id} value={p.id}>
-                              {p.nombre}
-                            </option>
-                          ))}
-                        </select>
-                      </FormField>
+                      <Controller
+                        control={control}
+                        name={`lineas.${i}.producto_id`}
+                        render={({ field }) => (
+                          <FormField
+                            id={`lineas-${i}-producto`}
+                            etiqueta={`Producto (línea ${n})`}
+                            error={error?.producto_id?.message}
+                            etiquetaOculta
+                          >
+                            <BuscadorProducto
+                              ref={field.ref}
+                              productos={productos.data}
+                              cargando={productos.isPending}
+                              valor={field.value}
+                              onCambiar={field.onChange}
+                              onBlur={field.onBlur}
+                            />
+                          </FormField>
+                        )}
+                      />
                     </td>
                     <td>
                       <FormField
@@ -240,7 +247,9 @@ export default function Entradas() {
             className="boton boton-secundario"
             type="button"
             disabled={fields.length >= MAXIMO_LINEAS}
-            onClick={() => append(lineaVacia())}
+            onClick={() =>
+              append(lineaVacia(), { focusName: `lineas.${fields.length}.producto_id` })
+            }
           >
             Agregar producto
           </button>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import BuscadorProducto from "../components/BuscadorProducto";
 import DataTable from "../components/DataTable";
 import FormField from "../components/FormField";
 import Moneda from "../components/Moneda";
@@ -71,14 +72,12 @@ export default function Kardex() {
       <h2>Kardex</h2>
       <form className="formulario" onSubmit={(e) => e.preventDefault()}>
         <FormField id="producto" etiqueta="Producto">
-          <select value={productoId} onChange={(e) => setProductoId(e.target.value)}>
-            <option value="">Selecciona…</option>
-            {productos.data?.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.nombre}
-              </option>
-            ))}
-          </select>
+          <BuscadorProducto
+            productos={productos.data}
+            cargando={productos.isPending}
+            valor={productoId}
+            onCambiar={setProductoId}
+          />
         </FormField>
       </form>
       {productoId ? (

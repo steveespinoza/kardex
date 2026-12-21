@@ -17,7 +17,7 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 
 ## Fase 3: Pantallas
 
-- [ ] **T020** Agregar el helper `elegirProducto` en `web/src/test/` y usar `BuscadorProducto` en `Entradas`, `Salidas` y `Kardex`, adaptando sus pruebas y agregando las de producto escrito sin elegir (RN-1, RN-6, RN-8; CA-8, CA-10, CA-11, CA-12).
+- [x] **T020** Agregar el helper `elegirProducto` en `web/src/test/` y usar `BuscadorProducto` en `Entradas`, `Salidas` y `Kardex`, adaptando sus pruebas y agregando las de producto escrito sin elegir (RN-1, RN-6, RN-8; CA-8, CA-10, CA-11, CA-12).
 
 ## Fase 4: Cierre
 

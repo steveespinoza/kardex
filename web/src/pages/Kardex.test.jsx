@@ -2,6 +2,7 @@ import { screen, within } from "@testing-library/react";
 
 import { respuestas, responder } from "../test/manejadores";
 import { renderizar } from "../test/renderizar";
+import { elegirProducto } from "../test/elegirProducto";
 import { servidor } from "../test/servidor";
 import Kardex from "./Kardex";
 
@@ -15,15 +16,13 @@ function celdas(codigo) {
 test("pide elegir un producto antes de mostrar movimientos", async () => {
   servidor.use(responder.productos());
   renderizar(<Kardex />);
-  await screen.findByRole("option", { name: "Arroz" });
   expect(screen.getByText("Selecciona un producto para ver su kardex.")).toBeInTheDocument();
 });
 
-test("muestra entradas, salidas y saldos agrupados (CA-14)", async () => {
+test("muestra entradas, salidas y saldos agrupados (CA-14; CA-12 de 003)", async () => {
   servidor.use(responder.productos(), responder.kardex());
   const { usuario } = renderizar(<Kardex />);
-  await screen.findByRole("option", { name: "Arroz" });
-  await usuario.selectOptions(screen.getByLabelText("Producto"), "Arroz");
+  await elegirProducto(usuario, screen.getByLabelText("Producto"), "Arroz");
 
   await screen.findByRole("cell", { name: "S-0001" });
   for (const grupo of ["Entrada", "Salida", "Saldo"]) {
@@ -80,7 +79,6 @@ test("indica cuando el producto no tiene movimientos", async () => {
     responder.kardex({ producto: respuestas.productos[1], movimientos: [] }),
   );
   const { usuario } = renderizar(<Kardex />);
-  await screen.findByRole("option", { name: "Azúcar" });
-  await usuario.selectOptions(screen.getByLabelText("Producto"), "Azúcar");
+  await elegirProducto(usuario, screen.getByLabelText("Producto"), "Azúcar");
   expect(await screen.findByText("Este producto aún no tiene movimientos.")).toBeInTheDocument();
 });
