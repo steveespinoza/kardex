@@ -9,7 +9,7 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 
 ## Fase 1: Pruebas de la API (se escriben antes y deben fallar)
 
-- [ ] **T001** Crear `api/tests/integracion/test_catalogos.py` (unidades, categorías iniciales en orden, categoría agregada por SQL, repetidas rechazadas por la base, sin rutas de escritura) y ajustar `test_productos.py`, `ayudas.py` y `test_esquemas.py` al alta con `categoria_id` y unidad de la lista (CA-1, CA-2, CA-4 a CA-8, CA-10).
+- [x] **T001** Crear `api/tests/integracion/test_catalogos.py` (unidades, categorías iniciales en orden, categoría agregada por SQL, repetidas rechazadas por la base, sin rutas de escritura) y ajustar `test_productos.py`, `ayudas.py` y `test_esquemas.py` al alta con `categoria_id` y unidad de la lista (CA-1, CA-2, CA-4 a CA-8, CA-10).
 
 ## Fase 2: Implementación de la API
 

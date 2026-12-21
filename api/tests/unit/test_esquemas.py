@@ -81,12 +81,17 @@ def test_campos_del_servidor_rechazados():
 
 
 def test_textos_vacios_y_faltantes():
-    resultado = campos(ProductoNuevo, {"nombre": "  ", "categoria": "x" * 61})
+    resultado = campos(ProductoNuevo, {"nombre": "  ", "categoria_id": "1"})
     assert resultado == {
         "nombre": "No puede estar vacío",
-        "categoria": "Máximo 60 caracteres",
+        "categoria_id": "Debe ser un número entero",
         "unidad": "Campo obligatorio",
     }
+
+
+def test_unidad_solo_de_la_lista():
+    resultado = campos(ProductoNuevo, {"nombre": "Arroz", "categoria_id": 1, "unidad": "kilo"})
+    assert resultado == {"unidad": "Elige una unidad de la lista"}
 
 
 LINEA = {"producto_id": 1, "cantidad": 10, "costo_unitario": "5.00"}
