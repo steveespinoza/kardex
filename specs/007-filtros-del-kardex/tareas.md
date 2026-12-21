@@ -9,7 +9,7 @@ Cada tarea es pequeña y verificable, y se entrega en un commit con `Tarea: TNNN
 
 ## Fase 1: Pruebas de la API (se escriben antes y deben fallar)
 
-- [ ] **T010** En `api/tests/integracion/test_kardex.py`, agregar el ejemplo de la spec y las pruebas de filtros, periodo, validación y fechas fuera de orden (CA-1 a CA-4, CA-7 a CA-9, CA-11, CA-13, CA-14; RN-2, RN-3, RN-5 a RN-7, RN-11, RN-12).
+- [x] **T010** En `api/tests/integracion/test_kardex.py`, agregar el ejemplo de la spec y las pruebas de filtros, periodo, validación y fechas fuera de orden (CA-1 a CA-4, CA-7 a CA-9, CA-11, CA-13, CA-14; RN-2, RN-3, RN-5 a RN-7, RN-11, RN-12).
 
 ## Fase 2: API
 
