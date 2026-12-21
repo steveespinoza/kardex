@@ -53,6 +53,17 @@ export const responder = {
         movimientos: sobre(movimientos.registros ?? movimientos, paginaDe(request)),
       }),
     ),
+  /**
+   * Asistente: `responderCon(cuerpo)` devuelve [respuesta, status] (puede ser una promesa,
+   * para dejar la pregunta pendiente). Cada cuerpo recibido se agrega a `capturados`.
+   */
+  asistente: (responderCon = () => [{ respuesta: "Listo." }], capturados = []) =>
+    http.post("/api/asistente", async ({ request }) => {
+      const cuerpo = await request.json();
+      capturados.push(cuerpo);
+      const [respuesta, status = 200] = await responderCon(cuerpo);
+      return HttpResponse.json(respuesta, { status });
+    }),
   /** Responde un POST y guarda el cuerpo recibido en `capturado.cuerpo`. */
   post: (ruta, cuerpoRespuesta, status = 201, capturado = {}) =>
     http.post(ruta, async ({ request }) => {
