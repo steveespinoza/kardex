@@ -50,7 +50,7 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 - [x] **T042** [P] Crear `web/src/api/client.js` (`ErrorApi` a partir del formato de error de la API) y los módulos `productos.js`, `entradas.js`, `salidas.js`, `kardex.js`, con los manejadores MSW basados en respuestas reales de la API.
 - [x] **T043** Crear los componentes `DataTable`, `FormField`, `Alert` y `Moneda`, con estados de carga, vacío y error, siguiendo la guía de diseño.
 - [x] **T044** Crear `App.jsx` con las 4 rutas y la navegación, y los hooks `useProductos`, `useEntradas`, `useSalidas`, `useKardex` con invalidación tras registrar.
-- [ ] **T045** Escribir `pages/Productos.test.jsx` (registro, error de campo vacío, error de nombre repetido junto al campo, tabla con saldos) y luego implementar `pages/Productos.jsx` (CA-1, CA-3, CA-15, CA-17).
+- [x] **T045** Escribir `pages/Productos.test.jsx` (registro, error de campo vacío, error de nombre repetido junto al campo, tabla con saldos) y luego implementar `pages/Productos.jsx` (CA-1, CA-3, CA-15, CA-17).
 - [ ] **T046** Escribir `pages/Entradas.test.jsx` (unidad en solo lectura, subtotal recalculado, cantidad/costo/fecha inválidos) y luego implementar `pages/Entradas.jsx` (CA-4, CA-10, CA-11, CA-12, CA-18).
 - [ ] **T047** Escribir `pages/Salidas.test.jsx` (stock disponible mostrado, mensaje del 409 sin perder el formulario) y luego implementar `pages/Salidas.jsx` (CA-7, CA-9, CA-13).
 - [ ] **T048** Escribir `pages/Kardex.test.jsx` (columnas Entrada / Salida / Saldo con los valores de CA-4 a CA-6) y luego implementar `pages/Kardex.jsx` (CA-14).
