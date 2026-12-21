@@ -1,7 +1,7 @@
 # Especificación: Entradas por factura
 
 - **ID:** 002
-- **Estado:** aprobada
+- **Estado:** implementada
 - **Fecha:** 2026-12-21
 
 ## Objetivo
@@ -50,16 +50,16 @@ Cada entrada guardada tiene los mismos campos que en la spec 001; no cambia la f
 
 ## Criterios de aceptación
 
-- [ ] **CA-1** Dado la pantalla de Entradas, cuando la abro, entonces veo la cabecera (proveedor, n.º de factura, fecha) y una lista de productos con una línea vacía, y ya no veo la tabla de entradas registradas.
-- [ ] **CA-2** Dado la lista con una línea, cuando pulso "Agregar producto", entonces aparece una nueva línea vacía; y cuando pulso "Quitar" en una línea, entonces desaparece (siempre queda al menos una).
-- [ ] **CA-3** Dado una línea con cantidad 10 y costo 5.50, cuando la completo, entonces su subtotal muestra S/ 55.00; y con otra línea de 4 × 3.25, el total de la factura muestra S/ 68.00.
-- [ ] **CA-4** Dado "Arroz" (stock 0) y "Azúcar" (stock 0), cuando registro la factura "F001-123" de "Distribuidora Sur" con fecha de hoy, Arroz 10 × 5.00 y Azúcar 4 × 3.25, entonces se crean dos entradas con códigos consecutivos, ambas con ese proveedor, factura y fecha; Arroz queda con stock 10 y promedio 5.00, y Azúcar con stock 4 y promedio 3.25.
-- [ ] **CA-5** Dado una factura registrada con éxito, cuando termina el guardado, entonces se muestra un mensaje con los códigos creados y el formulario vuelve a quedar vacío con una sola línea.
-- [ ] **CA-6** Dado una factura con dos líneas donde la segunda tiene cantidad 0, cuando intento registrarla, entonces no se guarda ninguna entrada y el error se muestra junto al campo de esa línea.
-- [ ] **CA-7** Dado una factura con "Arroz" en dos líneas, cuando intento registrarla, entonces se rechaza indicando el producto repetido.
-- [ ] **CA-8** Dado una factura sin proveedor o con fecha posterior a hoy, cuando intento registrarla, entonces se rechaza y el error aparece junto al campo de la cabecera.
-- [ ] **CA-9** Dado el kardex de "Arroz" después de CA-4, cuando lo consulto, entonces muestra esa entrada con su código, cantidad, costo y saldo igual que cualquier otra entrada (el kardex no muestra el n.º de factura, como en la spec 001).
-- [ ] **CA-10** Dado una factura con 50 líneas, cuando intento agregar otra, entonces no se permite; y si la API recibe 51 líneas, la rechaza sin guardar nada.
+- [x] **CA-1** Dado la pantalla de Entradas, cuando la abro, entonces veo la cabecera (proveedor, n.º de factura, fecha) y una lista de productos con una línea vacía, y ya no veo la tabla de entradas registradas.
+- [x] **CA-2** Dado la lista con una línea, cuando pulso "Agregar producto", entonces aparece una nueva línea vacía; y cuando pulso "Quitar" en una línea, entonces desaparece (siempre queda al menos una).
+- [x] **CA-3** Dado una línea con cantidad 10 y costo 5.50, cuando la completo, entonces su subtotal muestra S/ 55.00; y con otra línea de 4 × 3.25, el total de la factura muestra S/ 68.00.
+- [x] **CA-4** Dado "Arroz" (stock 0) y "Azúcar" (stock 0), cuando registro la factura "F001-123" de "Distribuidora Sur" con fecha de hoy, Arroz 10 × 5.00 y Azúcar 4 × 3.25, entonces se crean dos entradas con códigos consecutivos, ambas con ese proveedor, factura y fecha; Arroz queda con stock 10 y promedio 5.00, y Azúcar con stock 4 y promedio 3.25.
+- [x] **CA-5** Dado una factura registrada con éxito, cuando termina el guardado, entonces se muestra un mensaje con los códigos creados y el formulario vuelve a quedar vacío con una sola línea.
+- [x] **CA-6** Dado una factura con dos líneas donde la segunda tiene cantidad 0, cuando intento registrarla, entonces no se guarda ninguna entrada y el error se muestra junto al campo de esa línea.
+- [x] **CA-7** Dado una factura con "Arroz" en dos líneas, cuando intento registrarla, entonces se rechaza indicando el producto repetido.
+- [x] **CA-8** Dado una factura sin proveedor o con fecha posterior a hoy, cuando intento registrarla, entonces se rechaza y el error aparece junto al campo de la cabecera.
+- [x] **CA-9** Dado el kardex de "Arroz" después de CA-4, cuando lo consulto, entonces muestra esa entrada con su código, cantidad, costo y saldo igual que cualquier otra entrada (el kardex no muestra el n.º de factura, como en la spec 001).
+- [x] **CA-10** Dado una factura con 50 líneas, cuando intento agregar otra, entonces no se permite; y si la API recibe 51 líneas, la rechaza sin guardar nada.
 
 ## Fuera de alcance
 

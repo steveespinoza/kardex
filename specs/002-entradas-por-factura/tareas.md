@@ -24,7 +24,7 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 
 ## Fase 4: Cierre
 
-- [ ] **T030** Verificar CA-1 a CA-10 en el navegador, marcar las casillas de `spec.md`, cambiar la spec a `implementada` y actualizar `README.md` si menciona las entradas. → **Abrir PR de `feature/entradas-por-factura`.**
+- [x] **T030** Verificar CA-1 a CA-10 en el navegador, marcar las casillas de `spec.md`, cambiar la spec a `implementada` y actualizar `README.md` si menciona las entradas. → **Abrir PR de `feature/entradas-por-factura`.**
 
 ## Cobertura de criterios de aceptación
 
