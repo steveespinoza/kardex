@@ -3,10 +3,17 @@
 HOY = "2026-12-20"
 
 
+def categoria_id(client, nombre="Abarrotes"):
+    categorias = client.get("/api/categorias").get_json()
+    return next(c["id"] for c in categorias if c["nombre"] == nombre)
+
+
+def datos_producto(client, nombre="Arroz", categoria="Abarrotes", unidad="kg"):
+    return {"nombre": nombre, "categoria_id": categoria_id(client, categoria), "unidad": unidad}
+
+
 def crear_producto(client, nombre="Arroz", categoria="Abarrotes", unidad="kg"):
-    r = client.post(
-        "/api/productos", json={"nombre": nombre, "categoria": categoria, "unidad": unidad}
-    )
+    r = client.post("/api/productos", json=datos_producto(client, nombre, categoria, unidad))
     assert r.status_code == 201, r.get_json()
     return r.get_json()
 

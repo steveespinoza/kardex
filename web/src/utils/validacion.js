@@ -9,10 +9,14 @@ import { hoyIso } from "./formato";
 export const texto = (maximo) =>
   z.string().trim().min(1, "No puede estar vacío").max(maximo, `Máximo ${maximo} caracteres`);
 
-export const productoId = z
-  .string()
-  .min(1, "Selecciona un producto")
-  .transform((valor) => Number(valor));
+/** Id elegido en una lista: texto no vacío que se envía como número. */
+export const idElegido = (mensaje) =>
+  z
+    .string()
+    .min(1, mensaje)
+    .transform((valor) => Number(valor));
+
+export const productoId = idElegido("Selecciona un producto");
 
 export const cantidad = z
   .string()

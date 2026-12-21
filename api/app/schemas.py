@@ -7,13 +7,14 @@
 
 from datetime import date
 from decimal import Decimal
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from annotated_types import Gt
 from pydantic import BaseModel, ConfigDict, Field, Strict, StringConstraints, field_validator
 
 from app import fechas
-from app.models import Entrada, Movimiento, Producto, Salida
+from app.catalogos import UNIDADES
+from app.models import Categoria, Entrada, Movimiento, Producto, Salida
 from app.services.inventario import Saldo, a_centimos
 
 
@@ -37,8 +38,8 @@ class _Entrada(BaseModel):
 
 class ProductoNuevo(_Entrada):
     nombre: _texto(120)
-    categoria: _texto(60)
-    unidad: _texto(20)
+    categoria_id: EnteroPositivo
+    unidad: Literal[UNIDADES]
 
 
 class EntradaNueva(_Entrada):
@@ -82,12 +83,17 @@ def monto(valor: Decimal) -> str:
     return str(a_centimos(valor))
 
 
+def categoria_a_dict(categoria: Categoria) -> dict[str, Any]:
+    return {"id": categoria.id, "nombre": categoria.nombre}
+
+
 def producto_a_dict(producto: Producto, saldo: Saldo) -> dict[str, Any]:
     return {
         "id": producto.id,
         "codigo": producto.codigo,
         "nombre": producto.nombre,
-        "categoria": producto.categoria,
+        "categoria": producto.categoria.nombre,
+        "categoria_id": producto.categoria_id,
         "unidad": producto.unidad,
         "stock": saldo.cantidad,
         "costo_promedio": monto(saldo.costo_promedio),

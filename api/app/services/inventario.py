@@ -22,9 +22,15 @@ from decimal import ROUND_HALF_UP, Decimal
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
-from app.errors import NombreDuplicado, ProductoNoEncontrado, ProductoRepetido, StockInsuficiente
+from app.errors import (
+    CategoriaNoEncontrada,
+    NombreDuplicado,
+    ProductoNoEncontrado,
+    ProductoRepetido,
+    StockInsuficiente,
+)
 from app.extensions import db
-from app.models import Entrada, Movimiento, Producto, Salida
+from app.models import Categoria, Entrada, Movimiento, Producto, Salida
 from app.services.codigos import siguiente_codigo
 
 CENTIMO = Decimal("0.01")
@@ -116,7 +122,7 @@ def saldo_actual(producto_id: int) -> Saldo:
 
 def _bloquear_producto(producto_id: int) -> Producto:
     producto = db.session.scalars(
-        select(Producto).where(Producto.id == producto_id).with_for_update()
+        select(Producto).where(Producto.id == producto_id).with_for_update(of=Producto)
     ).first()
     if producto is None:
         raise ProductoNoEncontrado(producto_id)
@@ -128,7 +134,9 @@ def _nombre_ocupado(nombre: str) -> bool:
     return db.session.scalars(consulta).first() is not None
 
 
-def crear_producto(nombre: str, categoria: str, unidad: str) -> Producto:
+def crear_producto(nombre: str, categoria_id: int, unidad: str) -> Producto:
+    if db.session.get(Categoria, categoria_id) is None:
+        raise CategoriaNoEncontrada(categoria_id)
     # Se verifica antes de pedir el código para no gastar números de la secuencia (RN-1).
     if _nombre_ocupado(nombre):
         raise NombreDuplicado(nombre)
@@ -137,7 +145,7 @@ def crear_producto(nombre: str, categoria: str, unidad: str) -> Producto:
             producto = Producto(
                 codigo=siguiente_codigo(db.session, "P"),
                 nombre=nombre,
-                categoria=categoria,
+                categoria_id=categoria_id,
                 unidad=unidad,
             )
             db.session.add(producto)

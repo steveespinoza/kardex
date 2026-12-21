@@ -4,6 +4,7 @@
     "codigo": "P-0001",
     "nombre": "Arroz",
     "categoria": "Abarrotes",
+    "categoria_id": 1,
     "unidad": "kg",
     "stock": 0,
     "costo_promedio": "0.00",
@@ -70,6 +71,7 @@
       "codigo": "P-0001",
       "nombre": "Arroz",
       "categoria": "Abarrotes",
+      "categoria_id": 1,
       "unidad": "kg",
       "stock": 15,
       "costo_promedio": "5.50",
@@ -80,6 +82,7 @@
       "codigo": "P-0002",
       "nombre": "Azúcar",
       "categoria": "Abarrotes",
+      "categoria_id": 1,
       "unidad": "kg",
       "stock": 0,
       "costo_promedio": "0.00",
@@ -105,6 +108,7 @@
       "codigo": "P-0001",
       "nombre": "Arroz",
       "categoria": "Abarrotes",
+      "categoria_id": 1,
       "unidad": "kg",
       "stock": 15,
       "costo_promedio": "5.50",
@@ -196,6 +200,60 @@
       "detalle": {
         "campos": {
           "lineas.1.producto_id": "Producto repetido en la factura"
+        }
+      }
+    }
+  },
+  "unidades": ["unidad", "kg", "g", "litro", "ml", "metro", "caja", "paquete", "docena", "bolsa"],
+  "categorias": [
+    {
+      "id": 1,
+      "nombre": "Abarrotes"
+    },
+    {
+      "id": 2,
+      "nombre": "Bebidas"
+    },
+    {
+      "id": 4,
+      "nombre": "Carnes y embutidos"
+    },
+    {
+      "id": 9,
+      "nombre": "Cuidado personal"
+    },
+    {
+      "id": 5,
+      "nombre": "Frutas y verduras"
+    },
+    {
+      "id": 3,
+      "nombre": "Lácteos"
+    },
+    {
+      "id": 8,
+      "nombre": "Limpieza"
+    },
+    {
+      "id": 10,
+      "nombre": "Otros"
+    },
+    {
+      "id": 6,
+      "nombre": "Panadería"
+    },
+    {
+      "id": 7,
+      "nombre": "Snacks y golosinas"
+    }
+  ],
+  "error_categoria_no_encontrada": {
+    "error": {
+      "codigo": "CATEGORIA_NO_ENCONTRADA",
+      "mensaje": "No existe una categoría con id 999999.",
+      "detalle": {
+        "campos": {
+          "categoria_id": "Elige una categoría de la lista"
         }
       }
     }

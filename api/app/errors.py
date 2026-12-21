@@ -32,6 +32,17 @@ class ProductoNoEncontrado(ErrorNegocio):
         super().__init__(f"No existe un producto con id {producto_id}.", detalle)
 
 
+class CategoriaNoEncontrada(ErrorNegocio):
+    status = 400
+    codigo = "CATEGORIA_NO_ENCONTRADA"
+
+    def __init__(self, categoria_id: int):
+        super().__init__(
+            f"No existe una categoría con id {categoria_id}.",
+            {"campos": {"categoria_id": "Elige una categoría de la lista"}},
+        )
+
+
 class ProductoRepetido(ErrorNegocio):
     status = 400
     codigo = "PRODUCTO_REPETIDO"
@@ -86,6 +97,7 @@ _MENSAJES_VALIDACION = {
     "date_from_datetime_inexact": "Fecha inválida (AAAA-MM-DD)",
     "model_type": "Se esperaba un objeto JSON",
     "list_type": "Se esperaba una lista",
+    "literal_error": "Elige una unidad de la lista",
 }
 
 

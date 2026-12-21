@@ -4,7 +4,7 @@ Sistema web de control de inventario (kardex) para una tienda. Registra producto
 
 ## Alcance actual
 
-- **Productos:** código automático, nombre, categoría y unidad.
+- **Productos:** código automático, nombre, categoría y unidad. La unidad se elige de 10 valores fijos y la categoría de una tabla que solo se amplía con una consulta directa a la base (`INSERT INTO categoria (nombre) VALUES ('Mascotas');`).
 - **Entradas por factura:** el proveedor, el n.º de factura y la fecha de compra se escriben una vez y debajo se agregan hasta 50 productos (cantidad entera y costo unitario en soles sin IGV). Cada producto se guarda como una entrada con su propio código; se registran todas o ninguna.
 - **Salidas:** código automático, producto, fecha de salida y cantidad. Una salida que supere el stock disponible se rechaza.
 - **Kardex:** movimientos por producto con saldos en cantidad, costo promedio y valor.
@@ -96,7 +96,9 @@ flask --app wsgi run              # API en http://localhost:5000
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET / POST | `/api/productos` | Lista con stock, costo promedio y valor / crea un producto |
+| GET / POST | `/api/productos` | Lista con stock, costo promedio y valor / crea un producto (`nombre`, `categoria_id`, `unidad`) |
+| GET | `/api/unidades` | Las 10 unidades permitidas, en su orden |
+| GET | `/api/categorias` | Categorías en orden alfabético (solo lectura) |
 | GET / POST | `/api/entradas` | Lista / registra una compra de un producto |
 | POST | `/api/entradas/factura` | Registra una factura: una entrada por línea, todas o ninguna |
 | GET / POST | `/api/salidas` | Lista / registra un retiro (409 si supera el stock) |
