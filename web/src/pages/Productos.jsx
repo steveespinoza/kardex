@@ -9,6 +9,7 @@ import FormField from "../components/FormField";
 import Moneda from "../components/Moneda";
 import { useCrearProducto, useProductos } from "../hooks/consultas";
 import { aplicarErroresDelServidor } from "../utils/errores";
+import { texto } from "../utils/validacion";
 
 const texto = (maximo) =>
   z.string().trim().min(1, "No puede estar vacío").max(maximo, `Máximo ${maximo} caracteres`);
