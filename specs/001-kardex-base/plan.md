@@ -139,7 +139,7 @@ api/wsgi.py
 
 `listar_productos` obtiene el último movimiento de cada producto en una sola consulta (`LEFT JOIN LATERAL … ORDER BY id DESC LIMIT 1`), sin consultas por producto.
 
-**Herramientas:** Python 3.12, Flask 3, Flask-SQLAlchemy, Flask-Migrate, Flask-CORS, psycopg 3, Pydantic 2, gunicorn; `ruff` para formato y lint.
+**Herramientas:** Python 3.13 (mínimo 3.12), Flask 3, Flask-SQLAlchemy, Flask-Migrate, Flask-CORS, psycopg 3, Pydantic 2, gunicorn; `ruff` para formato y lint.
 
 ## Frontend
 
@@ -168,9 +168,18 @@ web/src/
 
 ## Infraestructura
 
-- `docker-compose.yml`: `db` (postgres:16, volumen persistente, healthcheck), `api` (ejecuta `flask db upgrade` y luego gunicorn), `web` (build de Vite servido por nginx, que reenvía `/api` a la API).
-- `.env.example` versionado con `DATABASE_URL`, `APP_TIMEZONE`, `CORS_ORIGINS`, `VITE_API_URL`; `.env` nunca se versiona.
-- Desarrollo local sin Docker para la API y la web: `flask --app wsgi run` y `npm run dev`, con la base en Docker.
+**Producción** (decidido el 2026-12-20; reemplaza a Docker Compose como despliegue principal):
+
+- **API en Render**, web service con runtime Python nativo (sin Docker) definido en `render.yaml` (Blueprint): plan de pago de entrada (`0.5c-512mb`, siempre encendido; el plan gratuito se apaga tras 15 min sin tráfico y no tiene comando previo al despliegue), región `virginia` (cerca de Neon us-east-1), `rootDir: api`, build `pip install .`, `preDeployCommand: flask --app wsgi db upgrade` (migraciones antes de cada despliegue) y arranque `gunicorn wsgi:app --bind 0.0.0.0:$PORT`. Verificación de salud en `/api/productos`.
+- **Base en Neon**, en una rama propia de producción (separada de `main` = desarrollo y `test` = pruebas), con la cadena **sin pooling**.
+- **Web en Vercel** (plan Hobby, gratuito), con Root Directory `web`, preset Vite y `web/vercel.json` que reescribe las rutas del cliente a `index.html`. La web llama a la API por `VITE_API_URL` (URL de Render, leída en el build), y la API autoriza el dominio de Vercel en `CORS_ORIGINS`.
+- Secretos (`DATABASE_URL`) solo en el panel de Render; nunca en el repositorio.
+
+**Local:**
+
+- Desarrollo sin Docker: `flask --app wsgi run` y `npm run dev` (Vite reenvía `/api`), con la base en Neon.
+- `docker-compose.yml` queda como **opción local** para levantar todo junto (`db` postgres:16, `api` con migraciones y gunicorn, `web` con nginx que reenvía `/api`). No es parte del despliegue.
+- `.env.example` versionado en `api/` y `web/`; `.env` nunca se versiona.
 
 ## Pruebas
 
@@ -211,6 +220,8 @@ web/src/
 
 | Decisión | Alternativa descartada | Motivo |
 |---|---|---|
+| API en Render con Python nativo y web en Vercel; base en Neon | Docker Compose en un servidor propio | Sin administrar servidores; Render y Vercel despliegan desde GitHub. Docker queda solo como opción local. |
+| Web y API en dominios distintos con `VITE_API_URL` + CORS | Proxy de Vercel hacia la API | No obliga a escribir la URL de Render en el repositorio; basta configurar dos variables. |
 | Stock leído del último `movimiento` | Columnas de saldo en `producto` | Una sola fuente de verdad; el kardex y el stock siempre coinciden. El índice `(producto_id, id)` mantiene la consulta rápida. |
 | Valor del saldo al céntimo como dato maestro; promedio derivado con 6 decimales | Guardar solo el promedio y multiplicar | Evita que el valor total se desvíe por redondeos acumulados; el vaciado absorbe el residuo. |
 | Código formateado en Python desde una secuencia | Columna con valor por defecto en SQL (`lpad`) | `lpad` truncaría a partir de 10 000. |

@@ -9,7 +9,7 @@ React (Vite + JSX) --HTTP/JSON-->  Flask  -->  PostgreSQL
  pages / api client                blueprints → services → modelos
 ```
 
-Despliegue: docker-compose con 3 servicios (`db`, `api`, `web`).
+Despliegue: API en **Render** (Python nativo), base en **Neon** y web en **Vercel**. `docker-compose` (`db`, `api`, `web`) queda como opción local.
 
 ## 2. Backend (Flask)
 
@@ -101,6 +101,20 @@ web/src/
 - El cliente valida por comodidad; **la regla real vive en el servidor**.
 
 ## 7. Infraestructura
+
+**Producción:**
+
+```
+Navegador ──▶ Vercel (web estática, Vite)
+    │
+    └──HTTPS /api──▶ Render (Flask + gunicorn) ──▶ Neon (PostgreSQL, rama de producción)
+```
+
+- Render: `render.yaml` (Blueprint), runtime Python 3.13, migraciones en `preDeployCommand`, gunicorn en `$PORT`.
+- Vercel: Root Directory `web`, `vercel.json` con rewrite a `index.html`; `VITE_API_URL` apunta a la API.
+- La API permite el dominio de Vercel con `CORS_ORIGINS`.
+
+**Opción local con Docker:**
 
 ```
 docker-compose.yml
