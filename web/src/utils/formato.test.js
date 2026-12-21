@@ -1,4 +1,4 @@
-import { fecha, hoyIso, moneda, subtotal } from "./formato";
+import { fecha, hoyIso, moneda, subtotal, sumaMontos } from "./formato";
 
 describe("moneda", () => {
   test.each([
@@ -39,5 +39,13 @@ describe("subtotal", () => {
     [2, "abc"],
   ])("datos incompletos o inválidos (%s, %s) → null", (cantidad, costo) => {
     expect(subtotal(cantidad, costo)).toBeNull();
+  });
+});
+
+describe("sumaMontos", () => {
+  test("suma en céntimos exactos e ignora los vacíos", () => {
+    expect(sumaMontos(["55.00", "13.00"])).toBe("68.00");
+    expect(sumaMontos(["0.10", "0.20", null])).toBe("0.30");
+    expect(sumaMontos([])).toBe("0.00");
   });
 });

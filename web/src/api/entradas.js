@@ -1,4 +1,3 @@
-import { enviar, obtener } from "./client";
+import { enviar } from "./client";
 
-export const listarEntradas = () => obtener("/api/entradas");
-export const registrarEntrada = (datos) => enviar("/api/entradas", datos);
+export const registrarFactura = (datos) => enviar("/api/entradas/factura", datos);

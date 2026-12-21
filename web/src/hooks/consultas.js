@@ -4,22 +4,19 @@
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { listarEntradas, registrarEntrada } from "../api/entradas";
+import { registrarFactura } from "../api/entradas";
 import { obtenerKardex } from "../api/kardex";
 import { crearProducto, listarProductos } from "../api/productos";
 import { listarSalidas, registrarSalida } from "../api/salidas";
 
 export const claves = {
   productos: ["productos"],
-  entradas: ["entradas"],
   salidas: ["salidas"],
   kardex: (productoId) => ["kardex", String(productoId)],
 };
 
 export const useProductos = () =>
   useQuery({ queryKey: claves.productos, queryFn: listarProductos });
-
-export const useEntradas = () => useQuery({ queryKey: claves.entradas, queryFn: listarEntradas });
 
 export const useSalidas = () => useQuery({ queryKey: claves.salidas, queryFn: listarSalidas });
 
@@ -41,8 +38,8 @@ function useRegistro(mutationFn, afectadas) {
 
 export const useCrearProducto = () => useRegistro(crearProducto, [claves.productos]);
 
-export const useRegistrarEntrada = () =>
-  useRegistro(registrarEntrada, [claves.productos, claves.entradas, ["kardex"]]);
+export const useRegistrarFactura = () =>
+  useRegistro(registrarFactura, [claves.productos, ["kardex"]]);
 
 export function useRegistrarSalida() {
   const cliente = useQueryClient();
