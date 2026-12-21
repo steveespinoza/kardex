@@ -1,7 +1,7 @@
 # Plan técnico: Entradas por factura
 
 - **Especificación:** [spec.md](spec.md)
-- **Estado:** borrador
+- **Estado:** aprobado
 
 ## Resumen
 
