@@ -82,7 +82,7 @@ Todas las rutas bajo `/api`. Montos como texto con 2 decimales (`"27.50"`), prom
 
 | Método | Ruta | Entrada | Respuesta | Errores |
 |---|---|---|---|---|
-| GET | `/api/productos` | — | 200: lista con `id, codigo, nombre, categoria, unidad, stock, costo_promedio, valor` ordenada por código | — |
+| GET | `/api/productos` | — | 200: lista con `id, codigo, nombre, categoria, unidad, stock, costo_promedio, valor` ordenada alfabéticamente por nombre (colación ICU `und-x-icu`: sin distinguir mayúsculas ni tildes; CA-21) | — |
 | POST | `/api/productos` | `nombre, categoria, unidad` | 201: producto creado con saldo 0 | 400 validación · 409 `NOMBRE_DUPLICADO` |
 | GET | `/api/entradas` | — | 200: lista, la más reciente primero, con `subtotal` y `unidad` | — |
 | POST | `/api/entradas` | `producto_id, proveedor, nro_factura, fecha_compra, cantidad, costo_unitario` | 201: entrada con `codigo, unidad, subtotal` | 400 validación · 404 `PRODUCTO_NO_ENCONTRADO` |
@@ -156,7 +156,7 @@ web/src/
 
 | Pantalla | Comportamiento |
 |---|---|
-| **Productos** | Formulario (nombre, categoría, unidad) y tabla con código, stock, costo promedio y valor (HU-1, HU-5, CA-15). Muestra el error de nombre repetido junto al campo (CA-17). |
+| **Productos** | Botón "Nuevo producto" que abre el formulario (nombre, categoría, unidad) en una ventana modal propia (`components/Modal.jsx`: `role="dialog"`, `aria-modal`, foco al primer campo, Esc y "Cancelar" la cierran, el foco vuelve al botón; CA-22) y tabla con código, stock, costo promedio y valor en orden alfabético (HU-1, HU-5, CA-15, CA-21). Muestra el error de nombre repetido junto al campo (CA-17). |
 | **Entradas** | Selector de producto; unidad en solo lectura (CA-12); subtotal recalculado en pantalla al escribir cantidad o costo; fecha con `max` = hoy; tabla de entradas. |
 | **Salidas** | Selector de producto que muestra el stock disponible (CA-13); ante un 409 muestra el mensaje con el stock disponible sin borrar el formulario (CA-7). |
 | **Kardex** | Selector de producto y tabla con columnas agrupadas Entrada / Salida / Saldo (CA-14). |

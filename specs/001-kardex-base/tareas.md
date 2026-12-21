@@ -8,6 +8,7 @@
   2. `feature/001-web` — fase 5 (interfaz React)
   3. `feature/001-despliegue` — fases 6 y 7 (contenedores, verificación y cierre)
   4. `chore/despliegue-render` — fase 6b (Render + Vercel) y cierre (T072)
+  5. `feature/productos-modal` — fase 8 (orden alfabético y formulario modal)
 
 Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en el cuerpo). Las marcadas con [P] pueden hacerse en paralelo con las demás [P] de su fase porque no tocan los mismos archivos. Entre paréntesis, los criterios de aceptación (CA) o reglas (RN) que cubre.
 
@@ -77,6 +78,13 @@ Docker quedó como opción local, no como despliegue (ver plan, Infraestructura)
 - [x] **T071** Completar `README.md` con el arranque completo (`docker compose up --build`) y retirar `index.html` (prototipo) si ya no aporta.
 - [x] **T072** Cambiar el estado de la especificación a `implementada` y marcar las tareas de este archivo (las de la fase 6 quedan opcionales). → **Abrir PR de `chore/despliegue-render`.**
 
+## Fase 8: Orden alfabético y formulario modal (agregada el 2026-12-21)
+
+- [x] **T080** Agregar a `api/tests/integracion/test_productos.py` la prueba de orden alfabético sin distinguir mayúsculas ni tildes y luego ordenar `listar_productos` por nombre con la colación `und-x-icu` (CA-21).
+- [x] **T081** Crear `components/Modal.jsx` (diálogo accesible: título, Esc, foco inicial y de regreso) con su prueba en `componentes.test.jsx` y sus estilos de ventana en `estilos.css` (CA-22).
+- [x] **T082** Actualizar `pages/Productos.test.jsx` (abrir, cerrar, registrar y error dentro del modal) y luego `pages/Productos.jsx` para usar el modal (CA-1, CA-3, CA-17, CA-22).
+- [x] **T083** Verificar en el navegador CA-21 y CA-22 y marcar las casillas en `spec.md`. → **Abrir PR de `feature/productos-modal`.**
+
 ## Cobertura de criterios de aceptación
 
 | Criterio | Tareas |
@@ -101,5 +109,7 @@ Docker quedó como opción local, no como despliegue (ver plan, Infraestructura)
 | CA-18 | T022, T023, T031, T046 |
 | CA-19 | T022, T033 |
 | CA-20 | T024, T035 |
+| CA-21 | T080, T083 |
+| CA-22 | T081, T082, T083 |
 
 Todos los criterios se verifican además de forma manual en T070.

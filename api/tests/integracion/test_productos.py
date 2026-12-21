@@ -73,3 +73,12 @@ def test_lista_con_saldos_actuales(client):
         "Fideos": (0, "0.00", "0.00"),
     }
     assert [p["codigo"] for p in lista] == ["P-0001", "P-0002", "P-0003"]
+
+
+def test_lista_en_orden_alfabetico_sin_mayusculas_ni_tildes(client):
+    """CA-21"""
+    for nombre in ["zeta", "Azúcar", "arroz", "Ácido"]:
+        crear_producto(client, nombre)
+
+    lista = client.get("/api/productos").get_json()
+    assert [p["nombre"] for p in lista] == ["Ácido", "arroz", "Azúcar", "zeta"]
