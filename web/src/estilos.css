@@ -216,9 +216,13 @@ input[readonly] {
   cursor: pointer;
 }
 
-/* Opción activa: blanco sobre verde azulado (4.8:1) */
-.buscador-opcion[aria-selected="true"],
+/* Bajo el puntero: gris, para no confundirla con la opción activa del teclado */
 .buscador-opcion:hover {
+  background: var(--color-neutro);
+}
+
+/* Opción activa: blanco sobre verde azulado (4.8:1) */
+.buscador-opcion[aria-selected="true"] {
   background: var(--color-primario);
   color: var(--color-sobre-primario);
 }

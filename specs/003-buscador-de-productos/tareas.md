@@ -21,7 +21,7 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 
 ## Fase 4: Cierre
 
-- [ ] **T030** Verificar CA-1 a CA-13 en el navegador (1024 px y solo teclado), marcar las casillas de `spec.md`, cambiar la spec a `implementada` y actualizar `README.md` si corresponde. → **Abrir PR de `feature/buscador-productos`.**
+- [x] **T030** Verificar CA-1 a CA-13 en el navegador (1024 px y solo teclado), marcar las casillas de `spec.md`, cambiar la spec a `implementada` y actualizar `README.md` si corresponde. → **Abrir PR de `feature/buscador-productos`.**
 
 ## Cobertura de criterios de aceptación
 

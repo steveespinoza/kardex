@@ -47,7 +47,7 @@ Recibe estas props: `id`, `productos`, `valor` (id elegido como texto, `""` si n
   - El `input` lleva `role="combobox"`, `aria-autocomplete="list"`, `aria-expanded`, `aria-controls` y `aria-activedescendant`.
   - La lista es un `ul role="listbox"` y cada sugerencia es un `li role="option"` con `aria-selected`.
   - Cada sugerencia muestra el nombre, el código y la unidad.
-- **Estado interno:** `texto`, `editando`, `abierto` e `indiceActivo`.
+- **Estado interno:** `texto`, `editando`, `abierto` y `activo`.
   - Mientras se escribe, el campo muestra el texto tecleado.
   - Si no se está escribiendo, muestra el nombre del producto elegido, o vacío si no hay ninguno.
   - Así, cuando el formulario hace `reset`, el campo se vacía solo, sin efectos que sincronicen estados.

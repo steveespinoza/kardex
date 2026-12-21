@@ -1,7 +1,7 @@
 # Especificación: Buscador de productos
 
 - **ID:** 003
-- **Estado:** aprobada
+- **Estado:** implementada
 - **Fecha:** 2026-12-21
 
 ## Objetivo
@@ -32,19 +32,19 @@ No hay datos nuevos. Se buscan los productos ya registrados (nombre y código).
 
 ## Criterios de aceptación
 
-- [ ] **CA-1.** Dado que existen Arroz, Azúcar y Aceite, cuando escribo «az» en el campo Producto, entonces no veo sugerencias y se me indica que escriba al menos 3 caracteres.
-- [ ] **CA-2.** Dado lo anterior, cuando escribo «azu», entonces veo solo «Azúcar» con su código y unidad.
-- [ ] **CA-3.** Dado un producto «Azúcar», cuando escribo «AZU» o «azú», entonces aparece en las sugerencias.
-- [ ] **CA-4.** Dado un producto con código P-0002, cuando escribo «p-0002» o «0002», entonces aparece en las sugerencias.
-- [ ] **CA-5.** Dado que escribo «xyz» y ningún producto coincide, entonces veo «Sin coincidencias».
-- [ ] **CA-6.** Dado que hay varias coincidencias, cuando se muestran, entonces están en orden alfabético por nombre.
-- [ ] **CA-7.** Dado que escribo «arr», cuando bajo con la flecha y presiono Enter, entonces queda elegido Arroz y se cierran las sugerencias.
-- [ ] **CA-8.** Dado que escribí «arr» sin elegir ninguna sugerencia, cuando envío el formulario, entonces se muestra el error de producto obligatorio y no se registra nada.
-- [ ] **CA-9.** Dado que elegí Arroz, cuando borro un carácter del texto, entonces el campo queda sin producto elegido.
-- [ ] **CA-10.** Dado que elijo un producto en una línea de Entradas, entonces la unidad se llena sola y elegir el mismo producto en otra línea sigue marcando «Producto repetido».
-- [ ] **CA-11.** Dado que elijo un producto en Salidas, entonces se muestra su stock disponible como hoy.
-- [ ] **CA-12.** Dado que elijo un producto en Kardex, entonces se muestran sus movimientos como hoy.
-- [ ] **CA-13.** Dado que las sugerencias están abiertas, cuando presiono Esc, entonces se cierran sin cambiar la elección.
+- [x] **CA-1.** Dado que existen Arroz, Azúcar y Aceite, cuando escribo «az» en el campo Producto, entonces no veo sugerencias y se me indica que escriba al menos 3 caracteres.
+- [x] **CA-2.** Dado lo anterior, cuando escribo «azu», entonces veo solo «Azúcar» con su código y unidad.
+- [x] **CA-3.** Dado un producto «Azúcar», cuando escribo «AZU» o «azú», entonces aparece en las sugerencias.
+- [x] **CA-4.** Dado un producto con código P-0002, cuando escribo «p-0002» o «0002», entonces aparece en las sugerencias.
+- [x] **CA-5.** Dado que escribo «xyz» y ningún producto coincide, entonces veo «Sin coincidencias».
+- [x] **CA-6.** Dado que hay varias coincidencias, cuando se muestran, entonces están en orden alfabético por nombre.
+- [x] **CA-7.** Dado que escribo «arr», cuando bajo con la flecha y presiono Enter, entonces queda elegido Arroz y se cierran las sugerencias.
+- [x] **CA-8.** Dado que escribí «arr» sin elegir ninguna sugerencia, cuando envío el formulario, entonces se muestra el error de producto obligatorio y no se registra nada.
+- [x] **CA-9.** Dado que elegí Arroz, cuando borro un carácter del texto, entonces el campo queda sin producto elegido.
+- [x] **CA-10.** Dado que elijo un producto en una línea de Entradas, entonces la unidad se llena sola y elegir el mismo producto en otra línea sigue marcando «Producto repetido».
+- [x] **CA-11.** Dado que elijo un producto en Salidas, entonces se muestra su stock disponible como hoy.
+- [x] **CA-12.** Dado que elijo un producto en Kardex, entonces se muestran sus movimientos como hoy.
+- [x] **CA-13.** Dado que las sugerencias están abiertas, cuando presiono Esc, entonces se cierran sin cambiar la elección.
 
 ## Fuera de alcance
 
