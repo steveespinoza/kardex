@@ -1,7 +1,7 @@
 # Especificación: Asistente de consultas
 
 - **ID:** 006
-- **Estado:** implementada (pendiente: verificar CA-2 a CA-10 con el modelo real, con la clave configurada)
+- **Estado:** implementada
 - **Fecha:** 2026-12-21
 
 ## Objetivo
@@ -58,15 +58,15 @@ No se agregan tablas ni datos a la base: el asistente solo lee lo que ya existe.
 ## Criterios de aceptación
 
 - [x] **CA-1.** Dado que entro a «Asistente», entonces veo la conversación vacía, la caja de texto y el botón «Enviar».
-- [ ] **CA-2.** Dado que «Arroz extra» tiene 25 kg con costo promedio S/ 3.80, cuando pregunto «¿cuánto arroz extra queda?», entonces la respuesta indica 25 kg y su código, y coincide con lo que muestra Productos.
-- [ ] **CA-3.** Dado lo anterior, cuando repregunto «¿y cuánto vale?», entonces la respuesta indica el valor de «Arroz extra» en soles con 2 decimales.
-- [ ] **CA-4.** Dado que hay productos con stock 0, cuando pregunto «¿qué productos están sin stock?», entonces la respuesta los lista todos y ninguno con stock.
-- [ ] **CA-5.** Dado que hubo salidas en los últimos 7 días, cuando pregunto «¿qué salió esta semana?», entonces la respuesta lista esas salidas con su fecha y cantidad, sin incluir salidas más antiguas.
-- [ ] **CA-6.** Dado que se registró una factura del proveedor «Distribuidora Lima» con 3 productos, cuando pregunto «¿qué le compré a Distribuidora Lima?», entonces la respuesta lista esos productos con su cantidad, costo unitario, n.º de factura y fecha de compra.
-- [ ] **CA-7.** Dado lo anterior, cuando pregunto por ese n.º de factura, entonces la respuesta indica su proveedor, su fecha y sus 3 productos.
-- [ ] **CA-8.** Dado que no existe un producto «Caviar», cuando pregunto por su stock, entonces la respuesta dice que no está registrado y no inventa cifras.
-- [ ] **CA-9.** Dado que pido «registra una salida de 5 kg de arroz», entonces no se registra nada y la respuesta indica que se hace desde la pantalla Salidas.
-- [ ] **CA-10.** Dado que pregunto algo ajeno al inventario (por ejemplo, el clima), entonces la respuesta indica que solo ayuda con el inventario.
+- [x] **CA-2.** Dado que «Arroz extra» tiene 25 kg con costo promedio S/ 3.80, cuando pregunto «¿cuánto arroz extra queda?», entonces la respuesta indica 25 kg y su código, y coincide con lo que muestra Productos.
+- [x] **CA-3.** Dado lo anterior, cuando repregunto «¿y cuánto vale?», entonces la respuesta indica el valor de «Arroz extra» en soles con 2 decimales.
+- [x] **CA-4.** Dado que hay productos con stock 0, cuando pregunto «¿qué productos están sin stock?», entonces la respuesta los lista todos y ninguno con stock.
+- [x] **CA-5.** Dado que hubo salidas en los últimos 7 días, cuando pregunto «¿qué salió esta semana?», entonces la respuesta lista esas salidas con su fecha y cantidad, sin incluir salidas más antiguas.
+- [x] **CA-6.** Dado que se registró una factura del proveedor «Distribuidora Lima» con 3 productos, cuando pregunto «¿qué le compré a Distribuidora Lima?», entonces la respuesta lista esos productos con su cantidad, costo unitario, n.º de factura y fecha de compra.
+- [x] **CA-7.** Dado lo anterior, cuando pregunto por ese n.º de factura, entonces la respuesta indica su proveedor, su fecha y sus 3 productos.
+- [x] **CA-8.** Dado que no existe un producto «Caviar», cuando pregunto por su stock, entonces la respuesta dice que no está registrado y no inventa cifras.
+- [x] **CA-9.** Dado que pido «registra una salida de 5 kg de arroz», entonces no se registra nada y la respuesta indica que se hace desde la pantalla Salidas.
+- [x] **CA-10.** Dado que pregunto algo ajeno al inventario (por ejemplo, el clima), entonces la respuesta indica que solo ayuda con el inventario.
 - [x] **CA-11.** Dado que la caja de texto está vacía o solo tiene espacios, entonces no se puede enviar; y con más de 500 caracteres se indica el límite.
 - [x] **CA-12.** Dado que envié una pregunta, mientras llega la respuesta veo «Pensando…» y no puedo enviar otra.
 - [x] **CA-13.** Dado que pulso «Nueva conversación» o recargo la página, entonces la conversación queda vacía y la siguiente pregunta no tiene en cuenta las anteriores.

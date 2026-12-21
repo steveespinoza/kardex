@@ -181,6 +181,7 @@ def test_las_instrucciones_incluyen_la_fecha_de_hoy_y_las_reglas(client, claude)
 
     sistema = falso.llamadas[0]["system"]
     assert "2026-12-20" in sistema
+    assert "desde 2026-12-14 hasta 2026-12-20" in sistema  # «esta semana», CA-5
     assert "S/" in sistema
     assert "no puedes registrar" in sistema.lower()
 

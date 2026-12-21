@@ -5,6 +5,7 @@ las que el modelo pide hasta obtener la respuesta final. El servidor no guarda n
 preguntas (RN-5): la pantalla reenvía en cada pregunta el texto de la conversación.
 """
 
+from datetime import timedelta
 from typing import Any
 
 import anthropic
@@ -34,6 +35,8 @@ encuentras un producto, proveedor o factura, dilo.
 - Escribe los montos en soles con 2 decimales, por ejemplo «S/ 12.50». Escribe las cantidades \
 como enteros con su unidad, por ejemplo «15 kg». Cuando menciones un producto, incluye su \
 código (por ejemplo, P-0001).
+- «Esta semana» son los últimos 7 días contando hoy (desde {desde} hasta {hoy}); «este mes», \
+desde el día 1 del mes actual. Filtra las fechas con esos límites.
 - Si una lista tiene varias páginas, pide las que necesites para responder completo.
 - No puedes registrar, modificar ni borrar productos, entradas ni salidas. Si te lo piden, \
 explica que se hace en la pantalla Productos, Entradas o Salidas.
@@ -59,7 +62,8 @@ def cliente() -> Any:
 
 
 def instrucciones() -> str:
-    return _INSTRUCCIONES.format(hoy=fechas.hoy().isoformat())
+    hoy = fechas.hoy()
+    return _INSTRUCCIONES.format(hoy=hoy.isoformat(), desde=(hoy - timedelta(days=6)).isoformat())
 
 
 def _llamar(conversacion: list[dict[str, Any]], sistema: str) -> Any:
