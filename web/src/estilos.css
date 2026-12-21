@@ -150,13 +150,15 @@ caption {
 
 input,
 select,
+textarea,
 button {
   font: inherit;
   color: var(--color-texto);
 }
 
 input,
-select {
+select,
+textarea {
   padding: var(--espacio-2);
   border: 0;
   border-radius: var(--radio-sm);
@@ -557,4 +559,111 @@ fieldset.formulario {
 .kardex-resumen {
   margin: 0 0 var(--espacio-3);
   font-size: var(--texto-14);
+}
+
+/* Asistente de consultas (spec 006) */
+
+textarea {
+  resize: vertical;
+  min-height: 4.5em;
+}
+
+textarea:disabled {
+  background: var(--color-superficie);
+}
+
+.campo-con-error textarea {
+  outline: 2px solid var(--color-peligro);
+}
+
+.asistente-intro {
+  margin: 0 0 var(--espacio-3);
+  font-size: var(--texto-14);
+}
+
+.conversacion {
+  max-height: 60vh;
+  overflow: auto;
+  padding: var(--espacio-3);
+  margin-bottom: var(--espacio-4);
+  background: var(--color-campo);
+  border-radius: var(--radio-sm);
+  box-shadow: var(--bisel-adentro);
+}
+
+.conversacion ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mensaje {
+  max-width: 80%;
+  padding: var(--espacio-2) var(--espacio-3);
+  border-radius: var(--radio-md);
+  box-shadow: var(--bisel-afuera);
+}
+
+.mensaje p {
+  margin: var(--espacio-1) 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Blanco sobre verde azulado: contraste AA (4.8:1). */
+.mensaje-usuario {
+  align-self: flex-end;
+  color: var(--color-sobre-primario);
+  background: var(--color-primario);
+}
+
+.mensaje-asistente {
+  align-self: flex-start;
+  color: var(--color-texto);
+  background: var(--color-superficie);
+}
+
+.mensaje-autor {
+  font-family: var(--fuente-mono);
+  font-size: var(--texto-12);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.mensaje-pensando {
+  margin: var(--espacio-3) 0 0;
+  font-family: var(--fuente-mono);
+  font-size: var(--texto-14);
+}
+
+.asistente-formulario {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--espacio-3);
+  align-items: start;
+}
+
+.asistente-formulario .boton {
+  align-self: start;
+  margin-top: calc(var(--texto-12) + var(--espacio-2));
+}
+
+.asistente-formulario textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* En pantallas angostas el botón va debajo de la caja de texto. */
+@media (max-width: 480px) {
+  .asistente-formulario {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .asistente-formulario .boton {
+    margin-top: 0;
+    justify-self: end;
+  }
 }

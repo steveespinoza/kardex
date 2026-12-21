@@ -5,6 +5,7 @@
  */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { preguntar } from "../api/asistente";
 import { listarCategorias, listarUnidades } from "../api/catalogos";
 import { registrarFactura } from "../api/entradas";
 import { obtenerKardex } from "../api/kardex";
@@ -93,3 +94,6 @@ export function useRegistrarSalida() {
       }),
   };
 }
+
+/** Pregunta al asistente. No invalida nada: el asistente solo consulta (spec 006, RN-7). */
+export const usePreguntar = () => useMutation({ mutationFn: preguntar });

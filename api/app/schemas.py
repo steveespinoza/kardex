@@ -18,6 +18,7 @@ from pydantic import (
     Strict,
     StringConstraints,
     field_validator,
+    model_validator,
 )
 
 from app import fechas
@@ -75,6 +76,44 @@ class SalidaNueva(_Entrada):
     cantidad: EnteroPositivo
 
     _fecha = field_validator("fecha_salida")(_no_futura)
+
+
+MAXIMO_PREGUNTA = 500
+MAXIMO_PREGUNTAS = 20
+
+
+class MensajeAsistente(_Entrada):
+    """Un mensaje de la conversación del asistente (spec 006)."""
+
+    rol: Literal["usuario", "asistente"]
+    texto: _texto(8000)
+
+    @model_validator(mode="after")
+    def _largo_de_la_pregunta(self) -> "MensajeAsistente":
+        if self.rol == "usuario" and len(self.texto) > MAXIMO_PREGUNTA:
+            raise ValueError(f"Máximo {MAXIMO_PREGUNTA} caracteres")  # RN-2
+        return self
+
+
+class ConversacionAsistente(_Entrada):
+    """La conversación que envía la pantalla: alterna usuario y asistente y termina con la
+    pregunta nueva del usuario (RN-4, RN-6)."""
+
+    mensajes: list[MensajeAsistente]
+
+    @field_validator("mensajes")
+    @classmethod
+    def _orden(cls, mensajes: list[MensajeAsistente]) -> list[MensajeAsistente]:
+        if not mensajes:
+            raise ValueError("La conversación no puede estar vacía")
+        esperado = ["usuario" if i % 2 == 0 else "asistente" for i in range(len(mensajes))]
+        if [m.rol for m in mensajes] != esperado or mensajes[-1].rol != "usuario":
+            raise ValueError(
+                "Los mensajes deben alternar usuario y asistente y terminar con una pregunta"
+            )
+        if sum(m.rol == "usuario" for m in mensajes) > MAXIMO_PREGUNTAS:
+            raise ValueError(f"Máximo {MAXIMO_PREGUNTAS} preguntas por conversación")
+        return mensajes
 
 
 class ParametrosLista(BaseModel):
@@ -168,4 +207,12 @@ def movimiento_a_dict(movimiento: Movimiento) -> dict[str, Any]:
         "saldo_cantidad": movimiento.saldo_cantidad,
         "saldo_costo_promedio": monto(movimiento.saldo_costo_prom),
         "saldo_valor": monto(movimiento.saldo_valor),
+    }
+
+
+def kardex_a_dict(producto: Producto, saldo: Saldo, pagina: Pagina) -> dict[str, Any]:
+    """Producto con su saldo actual y una página de sus movimientos."""
+    return {
+        "producto": producto_a_dict(producto, saldo),
+        "movimientos": pagina_a_dict(pagina, movimiento_a_dict),
     }

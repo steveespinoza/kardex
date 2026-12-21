@@ -1,5 +1,5 @@
 # Blueprint de Render: crea la API del kardex desde este repositorio.
-# Los valores secretos (DATABASE_URL) y el dominio de la web (CORS_ORIGINS)
+# Los valores secretos (DATABASE_URL, ANTHROPIC_API_KEY) y el dominio de la web (CORS_ORIGINS)
 # se completan en el panel de Render al crear el Blueprint.
 services:
   - type: web
@@ -12,7 +12,7 @@ services:
     buildCommand: pip install .
     # El plan gratuito no tiene preDeployCommand: las migraciones se aplican al arrancar
     # (no hacen nada si la base ya está al día).
-    startCommand: flask --app wsgi db upgrade && gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2 --access-logfile -
+    startCommand: flask --app wsgi db upgrade && gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2 --worker-class gthread --threads 4 --timeout 60 --access-logfile -
     healthCheckPath: /api/productos
     envVars:
       - key: PYTHON_VERSION
@@ -24,4 +24,7 @@ services:
         sync: false
       # Dominio de la web en Vercel, p. ej. https://kardex.vercel.app (sin "/" final).
       - key: CORS_ORIGINS
+        sync: false
+      # Clave de la API de Claude para el asistente de consultas (secreta).
+      - key: ANTHROPIC_API_KEY
         sync: false
