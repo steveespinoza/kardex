@@ -1,0 +1,190 @@
+{
+  "producto_creado": {
+    "id": 1,
+    "codigo": "P-0001",
+    "nombre": "Arroz",
+    "categoria": "Abarrotes",
+    "unidad": "kg",
+    "stock": 0,
+    "costo_promedio": "0.00",
+    "valor": "0.00"
+  },
+  "error_nombre_duplicado": {
+    "error": {
+      "codigo": "NOMBRE_DUPLICADO",
+      "mensaje": "Ya existe un producto llamado 'arroz'.",
+      "detalle": {
+        "campos": {
+          "nombre": "Ya existe un producto con este nombre"
+        }
+      }
+    }
+  },
+  "error_validacion_producto": {
+    "error": {
+      "codigo": "VALIDACION",
+      "mensaje": "Hay datos inválidos en la solicitud.",
+      "detalle": {
+        "campos": {
+          "nombre": "No puede estar vacío"
+        }
+      }
+    }
+  },
+  "entrada_creada": {
+    "id": 1,
+    "codigo": "E-0001",
+    "producto_id": 1,
+    "producto_nombre": "Arroz",
+    "proveedor": "Distribuidora Sur",
+    "nro_factura": "F001-123",
+    "fecha_compra": "2026-12-20",
+    "cantidad": 10,
+    "unidad": "kg",
+    "costo_unitario": "5.00",
+    "subtotal": "50.00"
+  },
+  "error_validacion_entrada": {
+    "error": {
+      "codigo": "VALIDACION",
+      "mensaje": "Hay datos inválidos en la solicitud.",
+      "detalle": {
+        "campos": {
+          "fecha_compra": "La fecha no puede ser posterior a hoy",
+          "cantidad": "Debe ser mayor que 0",
+          "costo_unitario": "Máximo 2 decimales"
+        }
+      }
+    }
+  },
+  "salida_creada": {
+    "id": 1,
+    "codigo": "S-0001",
+    "producto_id": 1,
+    "producto_nombre": "Arroz",
+    "fecha_salida": "2026-12-20",
+    "cantidad": 5,
+    "unidad": "kg",
+    "costo_unitario": "5.50",
+    "costo_total": "27.50"
+  },
+  "error_stock_insuficiente": {
+    "error": {
+      "codigo": "STOCK_INSUFICIENTE",
+      "mensaje": "La cantidad solicitada (16) supera el stock disponible (15).",
+      "detalle": {
+        "stock_disponible": 15
+      }
+    }
+  },
+  "productos": [
+    {
+      "id": 1,
+      "codigo": "P-0001",
+      "nombre": "Arroz",
+      "categoria": "Abarrotes",
+      "unidad": "kg",
+      "stock": 15,
+      "costo_promedio": "5.50",
+      "valor": "82.50"
+    },
+    {
+      "id": 2,
+      "codigo": "P-0002",
+      "nombre": "Azúcar",
+      "categoria": "Abarrotes",
+      "unidad": "kg",
+      "stock": 0,
+      "costo_promedio": "0.00",
+      "valor": "0.00"
+    }
+  ],
+  "entradas": [
+    {
+      "id": 2,
+      "codigo": "E-0002",
+      "producto_id": 1,
+      "producto_nombre": "Arroz",
+      "proveedor": "Distribuidora Sur",
+      "nro_factura": "F001-123",
+      "fecha_compra": "2026-12-20",
+      "cantidad": 10,
+      "unidad": "kg",
+      "costo_unitario": "6.00",
+      "subtotal": "60.00"
+    },
+    {
+      "id": 1,
+      "codigo": "E-0001",
+      "producto_id": 1,
+      "producto_nombre": "Arroz",
+      "proveedor": "Distribuidora Sur",
+      "nro_factura": "F001-123",
+      "fecha_compra": "2026-12-20",
+      "cantidad": 10,
+      "unidad": "kg",
+      "costo_unitario": "5.00",
+      "subtotal": "50.00"
+    }
+  ],
+  "salidas": [
+    {
+      "id": 1,
+      "codigo": "S-0001",
+      "producto_id": 1,
+      "producto_nombre": "Arroz",
+      "fecha_salida": "2026-12-20",
+      "cantidad": 5,
+      "unidad": "kg",
+      "costo_unitario": "5.50",
+      "costo_total": "27.50"
+    }
+  ],
+  "kardex": {
+    "producto": {
+      "id": 1,
+      "codigo": "P-0001",
+      "nombre": "Arroz",
+      "categoria": "Abarrotes",
+      "unidad": "kg",
+      "stock": 15,
+      "costo_promedio": "5.50",
+      "valor": "82.50"
+    },
+    "movimientos": [
+      {
+        "codigo": "E-0001",
+        "tipo": "entrada",
+        "fecha": "2026-12-20",
+        "cantidad": 10,
+        "costo_unitario": "5.00",
+        "costo_total": "50.00",
+        "saldo_cantidad": 10,
+        "saldo_costo_promedio": "5.00",
+        "saldo_valor": "50.00"
+      },
+      {
+        "codigo": "E-0002",
+        "tipo": "entrada",
+        "fecha": "2026-12-20",
+        "cantidad": 10,
+        "costo_unitario": "6.00",
+        "costo_total": "60.00",
+        "saldo_cantidad": 20,
+        "saldo_costo_promedio": "5.50",
+        "saldo_valor": "110.00"
+      },
+      {
+        "codigo": "S-0001",
+        "tipo": "salida",
+        "fecha": "2026-12-20",
+        "cantidad": 5,
+        "costo_unitario": "5.50",
+        "costo_total": "27.50",
+        "saldo_cantidad": 15,
+        "saldo_costo_promedio": "5.50",
+        "saldo_valor": "82.50"
+      }
+    ]
+  }
+}
