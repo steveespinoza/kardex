@@ -1,6 +1,14 @@
 import pytest
 
-from tests.integracion.ayudas import crear_producto, datos_producto, entrada, error, salida
+from tests.integracion.ayudas import (
+    crear_producto,
+    datos_producto,
+    entrada,
+    error,
+    registros,
+    salida,
+)
+from tests.integracion.masivo import insertar_productos
 
 
 def test_crea_con_codigo_consecutivo_y_saldo_cero(client):
@@ -63,7 +71,7 @@ def test_lista_con_saldos_actuales(client):
     salida(client, arroz["id"], 5)
     entrada(client, azucar["id"], 4, "3.25")
 
-    lista = client.get("/api/productos").get_json()
+    lista = registros(client, "/api/productos")
     resumen = {p["nombre"]: (p["stock"], p["costo_promedio"], p["valor"]) for p in lista}
     assert resumen == {
         "Arroz": (15, "5.50", "82.50"),
@@ -78,7 +86,7 @@ def test_lista_en_orden_alfabetico_sin_mayusculas_ni_tildes(client):
     for nombre in ["zeta", "Azúcar", "arroz", "Ácido"]:
         crear_producto(client, nombre)
 
-    lista = client.get("/api/productos").get_json()
+    lista = registros(client, "/api/productos")
     assert [p["nombre"] for p in lista] == ["Ácido", "arroz", "Azúcar", "zeta"]
 
 
@@ -86,7 +94,7 @@ def test_crea_con_categoria_y_unidad_de_la_lista(client):
     """CA-4 · RN-2, RN-5"""
     leche = crear_producto(client, "Leche", "Lácteos", "litro")
     assert (leche["categoria"], leche["unidad"]) == ("Lácteos", "litro")
-    listado = client.get("/api/productos").get_json()
+    listado = registros(client, "/api/productos")
     assert (listado[0]["categoria"], listado[0]["unidad"]) == ("Lácteos", "litro")
 
 
@@ -113,3 +121,79 @@ def test_rechaza_categoria_como_texto(client):
     r = client.post("/api/productos", json=datos)
     assert r.status_code == 400
     assert set(error(r)["detalle"]["campos"]) == {"categoria", "categoria_id"}
+
+
+# --- Búsqueda (spec 005, RN-9 y RN-10) ---------------------------------------------------
+
+
+def buscar(client, q, **params):
+    r = client.get("/api/productos", query_string={"q": q, **params})
+    assert r.status_code == 200, r.get_json()
+    return r.get_json()
+
+
+def nombres(cuerpo):
+    return [p["nombre"] for p in cuerpo["registros"]]
+
+
+@pytest.mark.parametrize("q", ["azu", "AZÚ", "  zúc  ", "ucar"])
+def test_busca_por_nombre_sin_mayusculas_ni_tildes(app, client, q):
+    """CA-12 · RN-9 (CA-2 y CA-3 de 003)"""
+    insertar_productos(app, ["Arroz", "Azúcar", "Aceite"])
+    assert nombres(buscar(client, q)) == ["Azúcar"]
+
+
+def test_la_n_con_tilde_es_otra_letra(app, client):
+    """RN-9: la ñ no se confunde con la n."""
+    insertar_productos(app, ["Ñame", "Name", "Piña"])
+    assert nombres(buscar(client, "ñam")) == ["Ñame"]
+    assert nombres(buscar(client, "nam")) == ["Name"]
+    assert nombres(buscar(client, "piñ")) == ["Piña"]
+
+
+@pytest.mark.parametrize("q", ["0002", "p-0002", "P-0002"])
+def test_busca_por_codigo(app, client, q):
+    """CA-4 de 003"""
+    insertar_productos(app, ["Arroz", "Azúcar", "Aceite"])
+    assert nombres(buscar(client, q)) == ["Azúcar"]
+
+
+def test_coincidencias_en_orden_alfabetico_con_saldo(app, client):
+    """RN-9 (CA-6 de 003)"""
+    insertar_productos(app, ["Galleta zeta", "Galleta ácida", "Galleta Beta", "Pan"])
+    cuerpo = buscar(client, "galle")
+    assert nombres(cuerpo) == ["Galleta ácida", "Galleta Beta", "Galleta zeta"]
+    assert cuerpo["total"] == 3
+    assert {"stock", "unidad", "codigo"} <= set(cuerpo["registros"][0])
+
+
+def test_los_comodines_se_buscan_como_texto(app, client):
+    insertar_productos(app, ["Alcohol 70%", "Alcohol puro", "Agua_mineral"])
+    assert nombres(buscar(client, "70%")) == ["Alcohol 70%"]
+    assert nombres(buscar(client, "%")) == ["Alcohol 70%"]
+    assert nombres(buscar(client, "a_m")) == ["Agua_mineral"]
+
+
+def test_mas_de_20_coincidencias_devuelve_20_y_el_total(app, client):
+    """CA-13 · RN-10"""
+    insertar_productos(app, [f"Galleta {n:02d}" for n in range(1, 26)] + ["Pan"])
+    cuerpo = buscar(client, "galleta")
+    assert len(cuerpo["registros"]) == 20
+    assert (cuerpo["total"], cuerpo["paginas"]) == (25, 2)
+
+
+def test_sin_coincidencias(app, client):
+    insertar_productos(app, ["Arroz"])
+    cuerpo = buscar(client, "xyz")
+    assert (cuerpo["registros"], cuerpo["total"]) == ([], 0)
+
+
+def test_busqueda_vacia_lista_todo(app, client):
+    insertar_productos(app, ["Arroz", "Azúcar"])
+    assert buscar(client, "   ")["total"] == 2
+
+
+def test_rechaza_busqueda_demasiado_larga(client):
+    r = client.get("/api/productos", query_string={"q": "a" * 121})
+    assert r.status_code == 400
+    assert error(r)["detalle"]["campos"] == {"q": "Máximo 120 caracteres"}

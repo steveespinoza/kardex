@@ -1,6 +1,13 @@
 import pytest
 
-from tests.integracion.ayudas import crear_producto, entrada, error, producto_listado, salida
+from tests.integracion.ayudas import (
+    crear_producto,
+    entrada,
+    error,
+    producto_listado,
+    registros,
+    salida,
+)
 
 
 @pytest.fixture
@@ -31,7 +38,7 @@ def test_rechaza_salida_mayor_al_stock(client, arroz_con_saldo):
     assert error(r)["codigo"] == "STOCK_INSUFICIENTE"
     assert error(r)["detalle"] == {"stock_disponible": 15}
 
-    assert [s["codigo"] for s in client.get("/api/salidas").get_json()] == ["S-0001"]
+    assert [s["codigo"] for s in registros(client, "/api/salidas")] == ["S-0001"]
     kardex = client.get(f"/api/kardex/{arroz_con_saldo['id']}").get_json()
     assert len(kardex["movimientos"]) == 3
     p = producto_listado(client, arroz_con_saldo["id"])
@@ -81,7 +88,7 @@ def test_producto_inexistente_404(client):
 def test_lista_la_mas_reciente_primero(client, arroz_con_saldo):
     salida(client, arroz_con_saldo["id"], 1)
     salida(client, arroz_con_saldo["id"], 2)
-    lista = client.get("/api/salidas").get_json()
+    lista = registros(client, "/api/salidas")
     assert [s["codigo"] for s in lista] == ["S-0002", "S-0001"]
     assert lista[0]["producto_nombre"] == "Arroz"
     assert lista[0]["costo_total"] == "11.00"

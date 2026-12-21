@@ -2,7 +2,14 @@ import pytest
 
 from app.extensions import db
 from app.models import Entrada, Movimiento
-from tests.integracion.ayudas import HOY, crear_producto, entrada, error, producto_listado
+from tests.integracion.ayudas import (
+    HOY,
+    crear_producto,
+    entrada,
+    error,
+    movimientos,
+    producto_listado,
+)
 
 CABECERA = {"proveedor": "Distribuidora Sur", "nro_factura": "F001-123", "fecha_compra": HOY}
 
@@ -47,8 +54,8 @@ def test_el_kardex_muestra_la_entrada_de_la_factura(client):
     arroz = crear_producto(client)
     factura(client, [linea(arroz["id"], 10, "5.00")])
 
-    movimientos = client.get(f"/api/kardex/{arroz['id']}").get_json()["movimientos"]
-    assert [(m["codigo"], m["tipo"], m["cantidad"], m["saldo_valor"]) for m in movimientos] == [
+    movs = movimientos(client, arroz["id"])
+    assert [(m["codigo"], m["tipo"], m["cantidad"], m["saldo_valor"]) for m in movs] == [
         ("E-0001", "entrada", 10, "50.00")
     ]
 

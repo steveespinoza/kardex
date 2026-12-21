@@ -6,7 +6,14 @@ from pydantic import ValidationError
 from app import create_app
 from app.config import TestConfig
 from app.errors import errores_de_validacion
-from app.schemas import EntradaNueva, FacturaNueva, LineaFactura, ProductoNuevo, SalidaNueva
+from app.schemas import (
+    FacturaNueva,
+    LineaFactura,
+    ParametrosLista,
+    ParametrosProductos,
+    ProductoNuevo,
+    SalidaNueva,
+)
 
 
 class ConfigSinBase(TestConfig):
@@ -25,20 +32,19 @@ def campos(modelo, datos):
     return errores_de_validacion(exc.value)
 
 
-ENTRADA = {
-    "producto_id": 1,
+LINEA = {"producto_id": 1, "cantidad": 10, "costo_unitario": "5.00"}
+FACTURA = {
     "proveedor": "Distribuidora Sur",
     "nro_factura": "F001-123",
     "fecha_compra": "2026-12-20",
-    "cantidad": 10,
-    "costo_unitario": "5.00",
+    "lineas": [LINEA],
 }
 
 
-def test_entrada_valida():
-    e = EntradaNueva.model_validate({**ENTRADA, "proveedor": "  Distribuidora Sur  "})
-    assert e.proveedor == "Distribuidora Sur"
-    assert str(e.costo_unitario) == "5.00"
+def test_factura_valida():
+    f = FacturaNueva.model_validate({**FACTURA, "proveedor": "  Distribuidora Sur  "})
+    assert f.proveedor == "Distribuidora Sur"
+    assert str(f.lineas[0].costo_unitario) == "5.00"
 
 
 @pytest.mark.parametrize(
@@ -53,7 +59,7 @@ def test_entrada_valida():
     ],
 )
 def test_cantidad_invalida(cantidad, mensaje):
-    assert campos(EntradaNueva, {**ENTRADA, "cantidad": cantidad})["cantidad"] == mensaje
+    assert campos(LineaFactura, {**LINEA, "cantidad": cantidad})["cantidad"] == mensaje
 
 
 @pytest.mark.parametrize(
@@ -66,7 +72,7 @@ def test_cantidad_invalida(cantidad, mensaje):
     ],
 )
 def test_costo_invalido(costo, mensaje):
-    resultado = campos(EntradaNueva, {**ENTRADA, "costo_unitario": costo})
+    resultado = campos(LineaFactura, {**LINEA, "costo_unitario": costo})
     assert resultado["costo_unitario"] == mensaje
 
 
@@ -76,7 +82,7 @@ def test_fecha_futura_rechazada():
 
 
 def test_campos_del_servidor_rechazados():
-    resultado = campos(EntradaNueva, {**ENTRADA, "unidad": "kg", "subtotal": "50.00"})
+    resultado = campos(LineaFactura, {**LINEA, "unidad": "kg", "subtotal": "50.00"})
     assert resultado == {"unidad": "Campo no permitido", "subtotal": "Campo no permitido"}
 
 
@@ -94,9 +100,6 @@ def test_unidad_solo_de_la_lista():
     assert resultado == {"unidad": "Elige una unidad de la lista"}
 
 
-LINEA = {"producto_id": 1, "cantidad": 10, "costo_unitario": "5.00"}
-
-
 @pytest.mark.parametrize("cantidad", ["5", 5.0, True])
 def test_linea_de_factura_exige_cantidad_entera_estricta(cantidad):
     assert "cantidad" in campos(LineaFactura, {**LINEA, "cantidad": cantidad})
@@ -110,3 +113,38 @@ def test_factura_ubica_el_error_en_la_linea():
         "lineas": [LINEA, {**LINEA, "costo_unitario": "1.234"}],
     }
     assert campos(FacturaNueva, datos) == {"lineas.1.costo_unitario": "Máximo 2 decimales"}
+
+
+# --- Parámetros de las listas paginadas (spec 005) ----------------------------------------
+
+
+def test_pagina_por_defecto_y_desde_la_url():
+    assert ParametrosLista.model_validate({}).pagina == 1
+    assert ParametrosLista.model_validate({"pagina": "3"}).pagina == 3
+
+
+@pytest.mark.parametrize(
+    "pagina,mensaje",
+    [
+        ("0", "Debe ser mayor que 0"),
+        ("-1", "Debe ser mayor que 0"),
+        ("a", "Debe ser un número entero"),
+        ("1.5", "Debe ser un número entero"),
+    ],
+)
+def test_pagina_invalida(pagina, mensaje):
+    assert campos(ParametrosLista, {"pagina": pagina}) == {"pagina": mensaje}
+
+
+def test_parametros_desconocidos_se_ignoran():
+    assert ParametrosLista.model_validate({"pagina": "2", "otro": "x"}).pagina == 2
+
+
+def test_busqueda_sin_espacios_extremos_y_opcional():
+    assert ParametrosProductos.model_validate({}).q is None
+    assert ParametrosProductos.model_validate({"q": "  azu  "}).q == "azu"
+    assert ParametrosProductos.model_validate({"q": "   "}).q is None
+
+
+def test_busqueda_demasiado_larga():
+    assert campos(ParametrosProductos, {"q": "a" * 121}) == {"q": "Máximo 120 caracteres"}

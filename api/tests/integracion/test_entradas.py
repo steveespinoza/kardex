@@ -1,3 +1,5 @@
+"""Reglas de una entrada (spec 001), registrada como factura de una línea (spec 005, RN-11)."""
+
 import pytest
 
 from tests.integracion.ayudas import crear_producto, entrada, error, producto_listado
@@ -43,7 +45,7 @@ def test_rechaza_cantidad_invalida(client, cantidad):
     arroz = crear_producto(client)
     r = entrada(client, arroz["id"], cantidad)
     assert r.status_code == 400
-    assert "cantidad" in error(r)["detalle"]["campos"]
+    assert "lineas.0.cantidad" in error(r)["detalle"]["campos"]
 
 
 @pytest.mark.parametrize("costo", ["0", "-1", "1.234", "abc", 0])
@@ -52,7 +54,7 @@ def test_rechaza_costo_invalido(client, costo):
     arroz = crear_producto(client)
     r = entrada(client, arroz["id"], 1, costo)
     assert r.status_code == 400
-    assert "costo_unitario" in error(r)["detalle"]["campos"]
+    assert "lineas.0.costo_unitario" in error(r)["detalle"]["campos"]
 
 
 def test_rechaza_fecha_futura(client):
@@ -76,7 +78,7 @@ def test_rechaza_codigo_unidad_y_subtotal_del_cliente(client, campo, valor):
     arroz = crear_producto(client)
     r = entrada(client, arroz["id"], **{campo: valor})
     assert r.status_code == 400
-    assert campo in error(r)["detalle"]["campos"]
+    assert f"lineas.0.{campo}" in error(r)["detalle"]["campos"]
 
 
 @pytest.mark.parametrize("campo", ["proveedor", "nro_factura"])
@@ -102,18 +104,28 @@ def test_producto_inexistente_404(client):
     assert error(r)["codigo"] == "PRODUCTO_NO_ENCONTRADO"
 
 
-def test_lista_la_mas_reciente_primero(client):
-    arroz = crear_producto(client)
-    entrada(client, arroz["id"], 1, "5.00")
-    entrada(client, arroz["id"], 2, "6.00")
-    lista = client.get("/api/entradas").get_json()
-    assert [e["codigo"] for e in lista] == ["E-0002", "E-0001"]
-    assert lista[0]["producto_nombre"] == "Arroz"
-    assert lista[0]["subtotal"] == "12.00"
-
-
 def test_montos_como_texto_con_dos_decimales(client):
     """RN-12"""
     arroz = crear_producto(client)
     e = entrada(client, arroz["id"], 3, "2.5").get_json()
     assert (e["costo_unitario"], e["subtotal"]) == ("2.50", "7.50")
+
+
+# --- Operaciones retiradas (spec 005) -----------------------------------------------------
+
+
+@pytest.mark.parametrize("metodo", ["get", "post"])
+def test_ya_no_existe_la_ruta_de_entradas_sueltas(client, metodo):
+    """CA-15 · RN-11, RN-12"""
+    arroz = crear_producto(client)
+    datos = {
+        "producto_id": arroz["id"],
+        "proveedor": "Distribuidora Sur",
+        "nro_factura": "F001-123",
+        "fecha_compra": "2026-12-20",
+        "cantidad": 1,
+        "costo_unitario": "1.00",
+    }
+    r = getattr(client, metodo)("/api/entradas", json=datos if metodo == "post" else None)
+    assert r.status_code == 404
+    assert error(r)["codigo"] == "NO_ENCONTRADO"
