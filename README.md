@@ -17,7 +17,7 @@ Sistema web de control de inventario (kardex) para una tienda. Registra producto
 | API | Flask (Python) |
 | Base de datos | PostgreSQL |
 
-El diseño técnico está en [ARQUITECTURA.md](ARQUITECTURA.md). `index.html` es un prototipo funcional de un solo archivo (datos en el navegador) que sirve de referencia de pantallas y reglas.
+El diseño técnico está en [ARQUITECTURA.md](ARQUITECTURA.md).
 
 ## Metodología: Spec-Driven Development
 
