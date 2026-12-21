@@ -451,6 +451,14 @@ input.cifra,
   box-shadow: var(--bisel-adentro);
 }
 
+/* El gris del filtro no se nota sobre un botón gris: el texto se ve apagado y en relieve. */
+.boton-secundario:disabled {
+  cursor: not-allowed;
+  color: var(--color-sombra);
+  text-shadow: 1px 1px 0 var(--color-luz);
+  box-shadow: var(--bisel-afuera);
+}
+
 .barra-acciones {
   display: flex;
   justify-content: flex-end;

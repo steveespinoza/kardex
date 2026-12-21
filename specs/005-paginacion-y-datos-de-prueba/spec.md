@@ -1,7 +1,7 @@
 # Especificación: Paginación y datos de prueba
 
 - **ID:** 005
-- **Estado:** aprobada
+- **Estado:** implementada
 - **Fecha:** 2026-12-21
 
 ## Objetivo
@@ -72,27 +72,27 @@ Hoy las listas de Productos, Salidas y Kardex se piden y se muestran completas. 
 
 ## Criterios de aceptación
 
-- [ ] **CA-1.** Dado que hay 45 productos, cuando entro a Productos, entonces veo los 20 primeros en orden alfabético y el texto «Página 1 de 3 · 45 registros».
-- [ ] **CA-2.** Dado lo anterior, cuando presiono «Siguiente» dos veces, entonces veo los 5 últimos productos y «Siguiente» está desactivado.
-- [ ] **CA-3.** Dado que estoy en la página 1, entonces «Anterior» está desactivado.
-- [ ] **CA-4.** Dado que hay 12 salidas, cuando entro a Salidas, entonces veo las 12 sin botones de paginación.
-- [ ] **CA-5.** Dado que hay 30 salidas, cuando entro a Salidas, entonces la página 1 muestra las 20 más recientes.
-- [ ] **CA-6.** Dado que estoy en la página 2 de Salidas, cuando registro una salida, entonces vuelvo a la página 1 y la nueva salida aparece primero.
-- [ ] **CA-7.** Dado que estoy en la página 2 de Productos, cuando creo un producto, entonces vuelvo a la página 1 y el total aumenta en 1.
-- [ ] **CA-8.** Dado un producto con 25 movimientos, cuando lo elijo en Kardex, entonces veo los 20 primeros, el saldo actual del producto y «Página 1 de 2 · 25 registros».
-- [ ] **CA-9.** Dado lo anterior, cuando paso a la página 2, entonces veo los movimientos 21 a 25 y el resumen del producto no cambia.
-- [ ] **CA-10.** Dado que se pide a la API una página que no existe, entonces responde con la lista vacía y el total real.
-- [ ] **CA-11.** Dado que se pide a la API la página 0, «-1» o «a», entonces se rechaza indicando el campo de página.
-- [ ] **CA-12.** Dado que hay 45 productos y «Azúcar» está en la página 3, cuando escribo «azu» en el buscador de Salidas, entonces aparece «Azúcar» y puedo elegirlo.
-- [ ] **CA-13.** Dado que más de 20 productos coinciden con lo escrito, entonces veo 20 sugerencias y la indicación de escribir más para afinar.
-- [ ] **CA-14.** Se mantienen los criterios CA-1 a CA-13 de la spec 003.
-- [ ] **CA-15.** Dado que alguien intenta registrar una entrada suelta o pedir la lista de entradas a la API, entonces la API responde que el recurso o el método no existe.
-- [ ] **CA-16.** Dado que registro una factura desde la web, entonces se registra igual que hoy.
-- [ ] **CA-17.** Dado que ejecuto la carga sin la confirmación explícita, entonces no se borra ni se carga nada.
-- [ ] **CA-18.** Dado que ejecuto la carga con la confirmación, entonces la base queda con 40 productos, 100 entradas y 100 salidas, y las 10 categorías iniciales.
-- [ ] **CA-19.** Dado la base cargada, entonces todos los productos tienen al menos una entrada, ningún saldo es negativo y ninguna fecha es futura ni anterior a 90 días.
-- [ ] **CA-20.** Dado la base cargada, cuando abro el kardex de cualquier producto, entonces sus saldos coinciden con el promedio ponderado calculado a partir de sus movimientos.
-- [ ] **CA-21.** Dado que ejecuto la carga dos veces, entonces la base queda con los mismos datos y los códigos empiezan otra vez en P-0001, E-0001 y S-0001.
+- [x] **CA-1.** Dado que hay 45 productos, cuando entro a Productos, entonces veo los 20 primeros en orden alfabético y el texto «Página 1 de 3 · 45 registros».
+- [x] **CA-2.** Dado lo anterior, cuando presiono «Siguiente» dos veces, entonces veo los 5 últimos productos y «Siguiente» está desactivado.
+- [x] **CA-3.** Dado que estoy en la página 1, entonces «Anterior» está desactivado.
+- [x] **CA-4.** Dado que hay 12 salidas, cuando entro a Salidas, entonces veo las 12 sin botones de paginación.
+- [x] **CA-5.** Dado que hay 30 salidas, cuando entro a Salidas, entonces la página 1 muestra las 20 más recientes.
+- [x] **CA-6.** Dado que estoy en la página 2 de Salidas, cuando registro una salida, entonces vuelvo a la página 1 y la nueva salida aparece primero.
+- [x] **CA-7.** Dado que estoy en la página 2 de Productos, cuando creo un producto, entonces vuelvo a la página 1 y el total aumenta en 1.
+- [x] **CA-8.** Dado un producto con 25 movimientos, cuando lo elijo en Kardex, entonces veo los 20 primeros, el saldo actual del producto y «Página 1 de 2 · 25 registros».
+- [x] **CA-9.** Dado lo anterior, cuando paso a la página 2, entonces veo los movimientos 21 a 25 y el resumen del producto no cambia.
+- [x] **CA-10.** Dado que se pide a la API una página que no existe, entonces responde con la lista vacía y el total real.
+- [x] **CA-11.** Dado que se pide a la API la página 0, «-1» o «a», entonces se rechaza indicando el campo de página.
+- [x] **CA-12.** Dado que hay 45 productos y «Azúcar» está en la página 3, cuando escribo «azu» en el buscador de Salidas, entonces aparece «Azúcar» y puedo elegirlo.
+- [x] **CA-13.** Dado que más de 20 productos coinciden con lo escrito, entonces veo 20 sugerencias y la indicación de escribir más para afinar.
+- [x] **CA-14.** Se mantienen los criterios CA-1 a CA-13 de la spec 003.
+- [x] **CA-15.** Dado que alguien intenta registrar una entrada suelta o pedir la lista de entradas a la API, entonces la API responde que el recurso o el método no existe.
+- [x] **CA-16.** Dado que registro una factura desde la web, entonces se registra igual que hoy.
+- [x] **CA-17.** Dado que ejecuto la carga sin la confirmación explícita, entonces no se borra ni se carga nada.
+- [x] **CA-18.** Dado que ejecuto la carga con la confirmación, entonces la base queda con 40 productos, 100 entradas y 100 salidas, y las 10 categorías iniciales.
+- [x] **CA-19.** Dado la base cargada, entonces todos los productos tienen al menos una entrada, ningún saldo es negativo y ninguna fecha es futura ni anterior a 90 días.
+- [x] **CA-20.** Dado la base cargada, cuando abro el kardex de cualquier producto, entonces sus saldos coinciden con el promedio ponderado calculado a partir de sus movimientos.
+- [x] **CA-21.** Dado que ejecuto la carga dos veces, entonces la base queda con los mismos datos y los códigos empiezan otra vez en P-0001, E-0001 y S-0001.
 
 ## Fuera de alcance
 

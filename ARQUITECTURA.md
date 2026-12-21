@@ -1,6 +1,6 @@
 # Arquitectura Kardex — Flask + PostgreSQL + React
 
-Alcance: 1 tienda, productos, entradas (1 producto), salidas (1 producto), kardex con promedio ponderado. Inicio en 0.
+Alcance: 1 tienda, productos, entradas por factura, salidas (1 producto), kardex con promedio ponderado. Inicio en 0. Listas de 20 en 20.
 
 ## 1. Vista general
 
@@ -16,7 +16,8 @@ Despliegue: API en **Render** (Python nativo), base en **Neon** y web en **Verce
 ```
 api/
   app/
-    __init__.py          # create_app(): config, extensiones, blueprints, CORS
+    __init__.py          # create_app(): config, extensiones, blueprints, CORS, comandos
+    cli.py               # flask poblar --confirmar (datos de prueba)
     config.py            # settings desde variables de entorno (DATABASE_URL)
     extensions.py        # db = SQLAlchemy(), migrate = Migrate()
     models.py            # Flask-SQLAlchemy / SQLAlchemy 2.0
@@ -24,8 +25,9 @@ api/
     blueprints/
       productos.py  entradas.py  salidas.py  kardex.py
     services/
-      inventario.py      # registrar_entrada, registrar_salida (reglas)
-      kardex.py          # consulta de kardex
+      inventario.py      # crear_producto, registrar_factura, registrar_salida (reglas)
+      consultas.py       # listas paginadas, búsqueda y kardex (solo lectura)
+      poblado.py         # vaciar_inventario y carga de datos de prueba
     errors.py            # StockInsuficiente → HTTP 409 (errorhandler)
   migrations/            # Flask-Migrate (Alembic)
   tests/                 # pytest: promedio ponderado y regla de stock
@@ -61,6 +63,7 @@ movimiento(id BIGSERIAL PK, producto_id FK, tipo 'E'|'S', ref_codigo UNIQUE,
 - Códigos P-/E-/S-NNNN: número de una **secuencia de PostgreSQL**, formateado en Python (`f"P-{n:04d}"`, crece sin truncarse desde 10 000).
 - `CHECK saldo_cantidad >= 0` es la última defensa contra stock negativo.
 - `movimiento` guarda el saldo tras cada operación: el kardex es una lectura directa.
+- Función `normalizar(text)` (migración 0003): minúsculas, sin espacios extremos ni tildes, pero conserva la ñ. Es la misma normalización que `web/src/utils/busqueda.js` y la usa la búsqueda de productos (`strpos`, sin comodines). No se usa la colación `sin_tildes` ni `unaccent` porque igualan la ñ con la n.
 
 ## 4. Reglas críticas (services/inventario.py)
 
@@ -78,10 +81,12 @@ Todas las rutas bajo `/api`; montos como texto con 2 decimales.
 
 | Método | Ruta | Resultado |
 |---|---|---|
-| GET/POST | `/api/productos` | listar (con stock, costo prom. y valor) / crear (409 si el nombre se repite) |
-| GET/POST | `/api/entradas` | listar / registrar |
-| GET/POST | `/api/salidas` | listar / registrar (409 si excede stock) |
-| GET | `/api/kardex/<producto_id>` | movimientos con saldos, en orden de registro |
+| GET/POST | `/api/productos?pagina&q` | página de productos (con stock, costo prom. y valor; `q` busca por nombre o código) / crear (409 si el nombre se repite) |
+| POST | `/api/entradas/factura` | registrar una factura: una entrada por línea, todas o ninguna |
+| GET/POST | `/api/salidas?pagina` | página de salidas / registrar (409 si excede stock) |
+| GET | `/api/kardex/<producto_id>?pagina` | producto con su saldo actual y una página de movimientos, en orden de registro |
+
+Las listas se paginan en el servidor de 20 en 20 (`OFFSET`/`LIMIT`) y responden con un sobre común: `{"registros", "pagina", "por_pagina", "total", "paginas"}`. `pagina` inválida → 400 `VALIDACION`.
 
 Errores con formato único: `{"error": {"codigo", "mensaje", "detalle"}}`.
 
@@ -93,12 +98,13 @@ Flask no genera documentación automática; si se necesita, se añade aparte (p.
 web/src/
   api/client.js          # fetch/axios, manejo de errores
   pages/ Productos  Entradas  Salidas  Kardex
-  components/ DataTable  FormField  Alert
-  hooks/ useProductos (TanStack Query)
+  components/ DataTable  FormField  Alert  Modal  BuscadorProducto  Paginacion
+  hooks/ consultas.js (TanStack Query)  useRetardado.js
   App.jsx                # React Router: 4 rutas
 ```
 
 - TanStack Query para datos del servidor; formularios con React Hook Form + Zod.
+- Las listas piden al servidor solo la página que muestran; el buscador consulta `/api/productos?q=` 250 ms después de la última tecla y entrega el producto elegido completo.
 - Entradas: unidad se muestra al elegir producto; subtotal calculado en pantalla.
 - Salidas: muestra stock disponible y presenta el error 409 del servidor.
 - El cliente valida por comodidad; **la regla real vive en el servidor**.
@@ -131,7 +137,7 @@ Variables en `.env` (no versionado; `.env.example` sí): `DATABASE_URL`, `APP_TI
 
 ## 8. Pruebas
 - pytest unitarias: cálculo del promedio ponderado, secuencia entrada/salida.
-- pytest de integración (BD de pruebas): salida que excede stock → 409; dos salidas concurrentes.
+- pytest de integración (BD de pruebas): salida que excede stock → 409; dos salidas concurrentes; paginación y búsqueda; carga de datos de prueba (saldos recalculados con promedio ponderado).
 
 ## 9. Fuera de alcance
 Usuarios/autenticación, anulaciones, motivo de salida, multi-tienda, múltiples ítems por movimiento. El modelo permite añadir `tienda_id` y tablas de detalle después sin rehacer las capas.

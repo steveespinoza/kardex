@@ -110,9 +110,10 @@ Una página fuera de rango responde 200 con `registros: []` y el total real (RN-
   - **Salidas**: `pagina` en el estado. El producto elegido se guarda con `useState` a partir de `onCambiar(id, producto)` para mostrar su stock y unidad.
     - Si la API rechaza por stock, el stock mostrado se actualiza con `detalle.stock_disponible` del error.
     - Tras registrar vuelve a la página 1.
-  - **Entradas**: cada línea guarda la unidad del producto elegido (un campo oculto `lineas.i.unidad`, que no se envía) en lugar de buscarla en la lista completa.
+  - **Entradas**: la unidad de cada producto elegido se guarda en un estado de la pantalla (id → unidad) a partir de `onCambiar(id, producto)`, en lugar de buscarla en la lista completa. No se envía a la API.
   - **Kardex**: `pagina` en el estado. Al elegir otro producto vuelve a 1 (RN-5). El título y el resumen usan `kardex.data.producto` (RN-7) y la tabla usa `kardex.data.movimientos.registros`.
-- **Estilos**: clases `.paginacion` con los tokens Vintage existentes, botones `.boton-secundario` y el texto en la fuente de cifras.
+- **Estilos**: clases `.paginacion` con los tokens Vintage existentes, botones `.boton-secundario` y el texto en la fuente de cifras. `.boton-secundario:disabled` muestra el texto apagado: el filtro gris de `.boton:disabled` no se notaba sobre un botón gris.
+- **Kardex**: una línea «Saldo actual» con stock, costo promedio y valor del producto, encima de la tabla (RN-7).
 
 ## Pruebas
 
