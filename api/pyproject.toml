@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kardex-api"
+version = "0.1.0"
+description = "API del kardex: productos, entradas, salidas y kardex valorizado por promedio ponderado"
+requires-python = ">=3.12"
+dependencies = [
+    "Flask>=3.0,<4",
+    "Flask-SQLAlchemy>=3.1,<4",
+    "Flask-Migrate>=4.0,<5",
+    "Flask-Cors>=5.0,<7",
+    "SQLAlchemy>=2.0,<3",
+    "psycopg[binary]>=3.2,<4",
+    "pydantic>=2.7,<3",
+    "python-dotenv>=1.0,<2",
+    "gunicorn>=22,<24",
+    "tzdata>=2024.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<9",
+    "pytest-cov>=5,<7",
+    "ruff>=0.6",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "N"]
+# Las excepciones de dominio usan nombres en español (StockInsuficiente), sin sufijo "Error".
+ignore = ["N818"]
+
+[tool.ruff.lint.per-file-ignores]
+# En las pruebas se usa "D" como alias corto de Decimal para leer los montos.
+"tests/**" = ["N817"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

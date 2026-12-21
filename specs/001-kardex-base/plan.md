@@ -174,7 +174,7 @@ web/src/
 
 ## Pruebas
 
-**Backend (pytest)** contra PostgreSQL real (servicio `db` de pruebas; nunca SQLite). Cada prueba corre en una transacción que se revierte.
+**Backend (pytest)** contra PostgreSQL real (servicio `db` de pruebas; nunca SQLite). Antes de cada prueba se vacían las tablas y se reinician las secuencias (`TRUNCATE … RESTART IDENTITY`): los servicios confirman transacciones reales, la prueba de concurrencia usa conexiones propias y las secuencias de PostgreSQL no se revierten con un `ROLLBACK`.
 
 - `tests/unit/test_calculos.py`: política de cálculo y redondeo con `Decimal` (promedio, costo de salida, vaciado de stock con residuo de céntimos).
 - `tests/integracion/test_productos.py`, `test_entradas.py`, `test_salidas.py`, `test_kardex.py`: endpoints completos.

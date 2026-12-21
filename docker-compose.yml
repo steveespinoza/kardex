@@ -1,0 +1,21 @@
+# Base de datos local opcional. Por defecto el desarrollo y las pruebas usan
+# PostgreSQL gestionado (Neon) configurado en api/.env.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: kardex
+      POSTGRES_PASSWORD: kardex
+      POSTGRES_DB: kardex
+    ports:
+      - "5432:5432"
+    volumes:
+      - datos_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kardex -d kardex"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  datos_db:

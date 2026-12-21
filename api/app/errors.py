@@ -1,0 +1,139 @@
+"""Errores de negocio y respuestas de error con formato único.
+
+Toda respuesta de error tiene la forma:
+    {"error": {"codigo": "...", "mensaje": "...", "detalle": {...}}}
+"""
+
+from typing import Any
+
+from flask import Flask, jsonify
+from pydantic import ValidationError
+from werkzeug.exceptions import HTTPException
+
+
+class ErrorNegocio(Exception):
+    status = 400
+    codigo = "ERROR_NEGOCIO"
+
+    def __init__(self, mensaje: str, detalle: dict[str, Any] | None = None):
+        super().__init__(mensaje)
+        self.mensaje = mensaje
+        self.detalle = detalle or {}
+
+
+class ProductoNoEncontrado(ErrorNegocio):
+    status = 404
+    codigo = "PRODUCTO_NO_ENCONTRADO"
+
+    def __init__(self, producto_id: int):
+        super().__init__(
+            f"No existe un producto con id {producto_id}.", {"producto_id": producto_id}
+        )
+
+
+class NombreDuplicado(ErrorNegocio):
+    status = 409
+    codigo = "NOMBRE_DUPLICADO"
+
+    def __init__(self, nombre: str):
+        super().__init__(
+            f"Ya existe un producto llamado '{nombre}'.",
+            {"campos": {"nombre": "Ya existe un producto con este nombre"}},
+        )
+
+
+class StockInsuficiente(ErrorNegocio):
+    status = 409
+    codigo = "STOCK_INSUFICIENTE"
+
+    def __init__(self, solicitado: int, disponible: int):
+        super().__init__(
+            f"La cantidad solicitada ({solicitado}) supera el stock disponible ({disponible}).",
+            {"stock_disponible": disponible},
+        )
+
+
+_MENSAJES_VALIDACION = {
+    "missing": "Campo obligatorio",
+    "extra_forbidden": "Campo no permitido",
+    "int_type": "Debe ser un número entero",
+    "int_parsing": "Debe ser un número entero",
+    "int_from_float": "Debe ser un número entero",
+    "greater_than": "Debe ser mayor que 0",
+    "string_type": "Debe ser texto",
+    "string_too_short": "No puede estar vacío",
+    "decimal_type": "Debe ser un número",
+    "decimal_parsing": "Debe ser un número",
+    "decimal_max_places": "Máximo 2 decimales",
+    "decimal_whole_digits": "Monto demasiado grande",
+    "decimal_max_digits": "Monto demasiado grande",
+    "finite_number": "Debe ser un número",
+    "date_type": "Fecha inválida (AAAA-MM-DD)",
+    "date_parsing": "Fecha inválida (AAAA-MM-DD)",
+    "date_from_datetime_parsing": "Fecha inválida (AAAA-MM-DD)",
+    "date_from_datetime_inexact": "Fecha inválida (AAAA-MM-DD)",
+    "model_type": "Se esperaba un objeto JSON",
+}
+
+
+def _mensaje_campo(error: dict[str, Any]) -> str:
+    tipo = error["type"]
+    if tipo == "string_too_long":
+        return f"Máximo {error['ctx']['max_length']} caracteres"
+    if tipo == "value_error":
+        return str(error["ctx"]["error"])
+    return _MENSAJES_VALIDACION.get(tipo, error["msg"])
+
+
+def _respuesta(status: int, codigo: str, mensaje: str, detalle: dict[str, Any] | None = None):
+    cuerpo = {"error": {"codigo": codigo, "mensaje": mensaje, "detalle": detalle or {}}}
+    return jsonify(cuerpo), status
+
+
+def errores_de_validacion(exc: ValidationError) -> dict[str, str]:
+    campos: dict[str, str] = {}
+    for error in exc.errors():
+        nombre = ".".join(str(p) for p in error["loc"]) or "cuerpo"
+        campos.setdefault(nombre, _mensaje_campo(error))
+    return campos
+
+
+def registrar_manejadores(app: Flask) -> None:
+    @app.errorhandler(ErrorNegocio)
+    def _negocio(exc: ErrorNegocio):
+        return _respuesta(exc.status, exc.codigo, exc.mensaje, exc.detalle)
+
+    @app.errorhandler(ValidationError)
+    def _validacion(exc: ValidationError):
+        return _respuesta(
+            400,
+            "VALIDACION",
+            "Hay datos inválidos en la solicitud.",
+            {"campos": errores_de_validacion(exc)},
+        )
+
+    @app.errorhandler(HTTPException)
+    def _http(exc: HTTPException):
+        codigos = {
+            400: "SOLICITUD_INVALIDA",
+            404: "NO_ENCONTRADO",
+            405: "METODO_NO_PERMITIDO",
+            415: "SOLICITUD_INVALIDA",
+        }
+        mensajes = {
+            400: "La solicitud no es un JSON válido.",
+            404: "El recurso solicitado no existe.",
+            405: "Método no permitido para este recurso.",
+            415: "Se esperaba un cuerpo JSON (Content-Type: application/json).",
+        }
+        status = exc.code or 500
+        return _respuesta(
+            status,
+            codigos.get(status, "ERROR_HTTP"),
+            mensajes.get(status, exc.description or "Error en la solicitud."),
+        )
+
+    @app.errorhandler(Exception)
+    def _inesperado(exc: Exception):
+        app.logger.exception("Error inesperado")
+        return _respuesta(500, "ERROR_INTERNO", "Ocurrió un error inesperado.")

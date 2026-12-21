@@ -12,36 +12,36 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 
 ## Fase 1: Preparación de la API
 
-- [ ] **T001** Crear `api/pyproject.toml` con dependencias (Flask 3, Flask-SQLAlchemy, Flask-Migrate, Flask-CORS, psycopg 3, Pydantic 2, gunicorn; desarrollo: pytest, pytest-cov, ruff) y configuración de ruff y pytest. *Verificable:* `pip install -e ".[dev]"` y `ruff check` terminan sin errores.
-- [ ] **T002** [P] Crear `docker-compose.yml` con los servicios `db` (postgres:16, volumen, healthcheck) y `db_test` (sin volumen, puerto distinto), y `.env.example` con `DATABASE_URL`, `TEST_DATABASE_URL`, `APP_TIMEZONE`, `CORS_ORIGINS`, `VITE_API_URL`. *Verificable:* `docker compose up -d db db_test` deja ambos sanos.
-- [ ] **T003** Crear `api/app/__init__.py` (`create_app`), `config.py`, `extensions.py` y `api/wsgi.py`. *Verificable:* `flask --app wsgi routes` arranca sin errores.
-- [ ] **T004** Crear `api/app/errors.py` con `ErrorNegocio`, `StockInsuficiente`, `NombreDuplicado`, `ProductoNoEncontrado` y los manejadores que responden el formato único `{"error": {"codigo", "mensaje", "detalle"}}`, incluido el de errores de validación (400) y 404 genérico.
-- [ ] **T005** Crear `api/tests/conftest.py` con fixtures `app`, `client` y `db` contra `TEST_DATABASE_URL`, con cada prueba dentro de una transacción revertida, y un fixture `hoy` que fija la fecha actual. *Verificable:* `pytest` ejecuta 0 pruebas sin errores.
+- [x] **T001** Crear `api/pyproject.toml` con dependencias (Flask 3, Flask-SQLAlchemy, Flask-Migrate, Flask-CORS, psycopg 3, Pydantic 2, gunicorn; desarrollo: pytest, pytest-cov, ruff) y configuración de ruff y pytest. *Verificable:* `pip install -e ".[dev]"` y `ruff check` terminan sin errores.
+- [x] **T002** [P] Crear `api/.env.example` con `DATABASE_URL`, `TEST_DATABASE_URL`, `APP_TIMEZONE` y `CORS_ORIGINS`, y `docker-compose.yml` con un servicio `db` local opcional. Desarrollo y pruebas usan PostgreSQL gestionado en Neon (rama `main` para desarrollo y rama `test` para pruebas), con conexión sin pooling para que funcionen los bloqueos. *Verificable:* la API se conecta con la URL de `api/.env`.
+- [x] **T003** Crear `api/app/__init__.py` (`create_app`), `config.py`, `extensions.py` y `api/wsgi.py`. *Verificable:* `flask --app wsgi routes` arranca sin errores.
+- [x] **T004** Crear `api/app/errors.py` con `ErrorNegocio`, `StockInsuficiente`, `NombreDuplicado`, `ProductoNoEncontrado` y los manejadores que responden el formato único `{"error": {"codigo", "mensaje", "detalle"}}`, incluido el de errores de validación (400) y 404 genérico.
+- [x] **T005** Crear `api/tests/conftest.py` (fixture `hoy` que fija la fecha actual) y `api/tests/integracion/conftest.py` con fixtures `app` y `client` contra `TEST_DATABASE_URL`, aplicando las migraciones y vaciando tablas y secuencias antes de cada prueba. *Verificable:* `pytest` ejecuta 0 pruebas sin errores.
 
 ## Fase 2: Modelo de datos
 
-- [ ] **T010** Crear `api/app/models.py` con `Producto`, `Entrada`, `Salida` y `Movimiento`, sus restricciones `CHECK`, `UNIQUE`, el índice único `lower(nombre)` y el índice `(producto_id, id)` (RN-15, RN-16).
-- [ ] **T011** Generar la migración inicial con `flask db migrate`, añadir a mano las tres secuencias de códigos y revisarla. *Verificable:* `flask db upgrade` y `flask db downgrade` funcionan en limpio.
-- [ ] **T012** Crear `api/app/services/codigos.py` con `siguiente_codigo(prefijo, secuencia)` y su prueba unitaria (formato `P-0001`, y `P-10000` sin truncar) (RN-1).
+- [x] **T010** Crear `api/app/models.py` con `Producto`, `Entrada`, `Salida` y `Movimiento`, sus restricciones `CHECK`, `UNIQUE`, el índice único `lower(nombre)` y el índice `(producto_id, id)` (RN-15, RN-16).
+- [x] **T011** Generar la migración inicial con `flask db migrate`, añadir a mano las tres secuencias de códigos y revisarla. *Verificable:* `flask db upgrade` y `flask db downgrade` funcionan en limpio.
+- [x] **T012** Crear `api/app/services/codigos.py` con `siguiente_codigo(prefijo, secuencia)` y su prueba unitaria (formato `P-0001`, y `P-10000` sin truncar) (RN-1).
 
 ## Fase 3: Pruebas de la API (se escriben antes y deben fallar)
 
-- [ ] **T020** Crear `api/tests/unit/test_calculos.py`: promedio en primera y segunda entrada, costo de salida redondeado al céntimo, promedio sin cambios tras salida y vaciado que absorbe el residuo (CA-5, CA-6, CA-8; RN-8, RN-9, RN-11, RN-12).
-- [ ] **T021** [P] Crear `api/tests/integracion/test_productos.py`: código consecutivo y saldo cero, campos vacíos, nombre repetido sin mayúsculas ni espacios, lista con saldos actuales (CA-1, CA-2, CA-3, CA-15, CA-17).
-- [ ] **T022** [P] Crear `api/tests/integracion/test_entradas.py`: primera y segunda entrada, cantidad inválida parametrizada (0, -1, 2.5, "3", true), costo inválido (0, -1, 1.234), fecha futura, unidad/código/subtotal enviados por el cliente rechazados, factura repetida permitida, producto inexistente 404, montos como texto (CA-4, CA-5, CA-10, CA-11, CA-12, CA-18, CA-19; RN-3, RN-12).
-- [ ] **T023** [P] Crear `api/tests/integracion/test_salidas.py`: salida valorizada al promedio, rechazo por stock con verificación de que no se guardó nada, salida total deja saldo cero, salida con stock 0, cantidad inválida, fecha futura, producto inexistente (CA-6, CA-7, CA-8, CA-9, CA-10, CA-18; RN-3, RN-10).
-- [ ] **T024** [P] Crear `api/tests/integracion/test_kardex.py`: kardex con los movimientos de CA-4 a CA-6 y sus saldos, orden de registro y no por fecha, producto inexistente 404 (CA-14, CA-20; RN-13).
-- [ ] **T025** [P] Crear `api/tests/integracion/test_concurrencia.py`: dos salidas simultáneas en hilos con conexiones propias sincronizadas por una barrera; se espera un 201, un 409 y saldo correcto (CA-16).
+- [x] **T020** Crear `api/tests/unit/test_calculos.py`: promedio en primera y segunda entrada, costo de salida redondeado al céntimo, promedio sin cambios tras salida y vaciado que absorbe el residuo (CA-5, CA-6, CA-8; RN-8, RN-9, RN-11, RN-12).
+- [x] **T021** [P] Crear `api/tests/integracion/test_productos.py`: código consecutivo y saldo cero, campos vacíos, nombre repetido sin mayúsculas ni espacios, lista con saldos actuales (CA-1, CA-2, CA-3, CA-15, CA-17).
+- [x] **T022** [P] Crear `api/tests/integracion/test_entradas.py`: primera y segunda entrada, cantidad inválida parametrizada (0, -1, 2.5, "3", true), costo inválido (0, -1, 1.234), fecha futura, unidad/código/subtotal enviados por el cliente rechazados, factura repetida permitida, producto inexistente 404, montos como texto (CA-4, CA-5, CA-10, CA-11, CA-12, CA-18, CA-19; RN-3, RN-12).
+- [x] **T023** [P] Crear `api/tests/integracion/test_salidas.py`: salida valorizada al promedio, rechazo por stock con verificación de que no se guardó nada, salida total deja saldo cero, salida con stock 0, cantidad inválida, fecha futura, producto inexistente (CA-6, CA-7, CA-8, CA-9, CA-10, CA-18; RN-3, RN-10).
+- [x] **T024** [P] Crear `api/tests/integracion/test_kardex.py`: kardex con los movimientos de CA-4 a CA-6 y sus saldos, orden de registro y no por fecha, producto inexistente 404 (CA-14, CA-20; RN-13).
+- [x] **T025** [P] Crear `api/tests/integracion/test_concurrencia.py`: dos salidas simultáneas en hilos con conexiones propias sincronizadas por una barrera; se espera un 201, un 409 y saldo correcto (CA-16).
 
 ## Fase 4: Implementación de la API
 
-- [ ] **T030** Implementar en `api/app/services/inventario.py` las funciones puras de cálculo de entrada y salida según la política de redondeo del plan. *Verificable:* pasa T020.
-- [ ] **T031** Crear `api/app/schemas.py` con los modelos Pydantic de entrada (`StrictInt`, `Decimal` con 2 decimales, textos recortados, fecha no futura en `APP_TIMEZONE`, `extra="forbid"`) y las funciones de serialización (montos como texto).
-- [ ] **T032** Implementar `crear_producto` (con traducción de la violación de nombre único a `NombreDuplicado`), `listar_productos` con `LEFT JOIN LATERAL` en `services/consultas.py`, y `blueprints/productos.py`. *Verificable:* pasa T021.
-- [ ] **T033** Implementar `registrar_entrada` (transacción, bloqueo `FOR UPDATE`, código, movimiento), `listar_entradas` y `blueprints/entradas.py`. *Verificable:* pasa T022.
-- [ ] **T034** Implementar `registrar_salida` (transacción, bloqueo, validación de stock, vaciado), `listar_salidas` y `blueprints/salidas.py`. *Verificable:* pasan T023 y T025.
-- [ ] **T035** Implementar la consulta `kardex` y `blueprints/kardex.py`. *Verificable:* pasa T024.
-- [ ] **T036** Ejecutar `ruff format`, `ruff check` y `pytest --cov=app/services` con cobertura de servicios ≥ 90 %, y documentar en `README.md` cómo levantar la base, migrar y ejecutar las pruebas (todas y una sola). → **Abrir PR de `feature/001-api`.**
+- [x] **T030** Implementar en `api/app/services/inventario.py` las funciones puras de cálculo de entrada y salida según la política de redondeo del plan. *Verificable:* pasa T020.
+- [x] **T031** Crear `api/app/schemas.py` con los modelos Pydantic de entrada (`StrictInt`, `Decimal` con 2 decimales, textos recortados, fecha no futura en `APP_TIMEZONE`, `extra="forbid"`) y las funciones de serialización (montos como texto).
+- [x] **T032** Implementar `crear_producto` (con traducción de la violación de nombre único a `NombreDuplicado`), `listar_productos` con `LEFT JOIN LATERAL` en `services/consultas.py`, y `blueprints/productos.py`. *Verificable:* pasa T021.
+- [x] **T033** Implementar `registrar_entrada` (transacción, bloqueo `FOR UPDATE`, código, movimiento), `listar_entradas` y `blueprints/entradas.py`. *Verificable:* pasa T022.
+- [x] **T034** Implementar `registrar_salida` (transacción, bloqueo, validación de stock, vaciado), `listar_salidas` y `blueprints/salidas.py`. *Verificable:* pasan T023 y T025.
+- [x] **T035** Implementar la consulta `kardex` y `blueprints/kardex.py`. *Verificable:* pasa T024.
+- [x] **T036** Ejecutar `ruff format`, `ruff check` y `pytest --cov=app/services` con cobertura de servicios ≥ 90 %, y documentar en `README.md` cómo levantar la base, migrar y ejecutar las pruebas (todas y una sola). → **Abrir PR de `feature/001-api`.**
 
 ## Fase 5: Interfaz web
 

@@ -30,6 +30,41 @@ Cada funcionalidad pasa por cuatro artefactos dentro de `specs/NNN-nombre/`, en 
 
 Las plantillas están en [specs/_plantillas](specs/_plantillas) y los principios que toda especificación debe respetar, en [specs/constitucion.md](specs/constitucion.md).
 
+## Desarrollo de la API
+
+Requisitos: Python 3.12 o superior y dos bases PostgreSQL, una para desarrollo y otra exclusiva para pruebas (las pruebas borran sus datos). Se usa PostgreSQL gestionado en Neon con la cadena de conexión **sin pooling**; como alternativa local, `docker compose up -d db` levanta un PostgreSQL en `postgresql://kardex:kardex@localhost:5432/kardex`.
+
+```bash
+cd api
+python -m venv .venv
+.venv\Scripts\activate          # Windows (en Linux/macOS: source .venv/bin/activate)
+pip install -e ".[dev]"
+cp .env.example .env              # completar DATABASE_URL y TEST_DATABASE_URL
+flask --app wsgi db upgrade       # crea o actualiza las tablas
+flask --app wsgi run              # API en http://localhost:5000
+```
+
+| Tarea | Comando (desde `api/`) |
+|---|---|
+| Todas las pruebas | `pytest` |
+| Un archivo | `pytest tests/integracion/test_salidas.py` |
+| Una prueba | `pytest tests/integracion/test_salidas.py::test_rechaza_salida_mayor_al_stock` |
+| Solo unitarias (sin base) | `pytest tests/unit` |
+| Cobertura | `pytest --cov=app --cov-report=term-missing` |
+| Formato y lint | `ruff format . && ruff check .` |
+| Nueva migración | `flask --app wsgi db migrate -m "descripcion"` (revisarla a mano antes de aplicarla) |
+
+### Endpoints
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET / POST | `/api/productos` | Lista con stock, costo promedio y valor / crea un producto |
+| GET / POST | `/api/entradas` | Lista / registra una compra |
+| GET / POST | `/api/salidas` | Lista / registra un retiro (409 si supera el stock) |
+| GET | `/api/kardex/<producto_id>` | Movimientos del producto con sus saldos, en orden de registro |
+
+Los montos viajan como texto con 2 decimales (`"27.50"`) y los errores tienen siempre la forma `{"error": {"codigo", "mensaje", "detalle"}}`.
+
 ## Flujo de trabajo
 
 - `main` está protegida: no se hace push directo. Todo cambio entra por Pull Request.
