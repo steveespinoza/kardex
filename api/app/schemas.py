@@ -169,3 +169,11 @@ def movimiento_a_dict(movimiento: Movimiento) -> dict[str, Any]:
         "saldo_costo_promedio": monto(movimiento.saldo_costo_prom),
         "saldo_valor": monto(movimiento.saldo_valor),
     }
+
+
+def kardex_a_dict(producto: Producto, saldo: Saldo, pagina: Pagina) -> dict[str, Any]:
+    """Producto con su saldo actual y una página de sus movimientos."""
+    return {
+        "producto": producto_a_dict(producto, saldo),
+        "movimientos": pagina_a_dict(pagina, movimiento_a_dict),
+    }

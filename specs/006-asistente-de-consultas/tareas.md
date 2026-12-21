@@ -9,11 +9,11 @@ Cada tarea es pequeña y verificable, y se entrega en un commit con `Tarea: TNNN
 
 ## Fase 1: Preparación
 
-- [ ] **T001** Agregar `anthropic` a `api/pyproject.toml` e instalarlo, y agregar `CHAT_MODELO` y `CHAT_ESFUERZO` a `Config`, a `api/.env.example` y a `render.yaml` (`ANTHROPIC_API_KEY` con `sync: false`; gunicorn con `gthread`, 4 hilos y tiempo límite de 60 s) (RN-14, RN-15; CA-17).
+- [x] **T001** Agregar `anthropic` a `api/pyproject.toml` e instalarlo, y agregar `CHAT_MODELO` y `CHAT_ESFUERZO` a `Config`, a `api/.env.example` y a `render.yaml` (`ANTHROPIC_API_KEY` con `sync: false`; gunicorn con `gthread`, 4 hilos y tiempo límite de 60 s) (RN-14, RN-15; CA-17).
 
 ## Fase 2: Pruebas de la API (se escriben antes y deben fallar)
 
-- [ ] **T010** Crear `api/tests/integracion/test_asistente_herramientas.py`, con estos casos (CA-2, CA-4 a CA-8; RN-8 a RN-10):
+- [x] **T010** Crear `api/tests/integracion/test_asistente_herramientas.py`, con estos casos (CA-2, CA-4 a CA-8; RN-8 a RN-10):
   - Las cifras de `buscar_productos` y `ver_kardex` coinciden con las de la API.
   - `buscar_movimientos` filtra por fechas, proveedor y factura.
   - `resumen_inventario` devuelve los productos sin stock y los totales.
@@ -29,7 +29,7 @@ Cada tarea es pequeña y verificable, y se entrega en un commit con `Tarea: TNNN
 
 ## Fase 3: Implementación de la API
 
-- [ ] **T020** Agregar a `services/consultas.py` las funciones `buscar_entradas` y `resumen_inventario`, y los filtros de fecha de `listar_salidas`. Crear `services/asistente_herramientas.py` con las cuatro herramientas y sus definiciones `strict`. *Verificable:* pasa T010 y sigue pasando `test_paginacion.py`.
+- [x] **T020** Agregar a `services/consultas.py` las funciones `buscar_entradas` y `resumen_inventario`, y los filtros de fecha de `listar_salidas`. Crear `services/asistente_herramientas.py` con las cuatro herramientas y sus definiciones `strict`. *Verificable:* pasa T010 y sigue pasando `test_paginacion.py`.
 - [ ] **T021** Agregar los errores `AsistenteNoDisponible` y `AsistenteSinRespuesta`, el esquema de la conversación, `services/asistente.py` (instrucciones y ciclo manual de hasta 6 rondas), `blueprints/asistente.py` y la creación del cliente en `create_app`. *Verificable:* pasa T011 y toda la suite de la API con `ruff` limpio.
 
 ## Fase 4: Interfaz web
