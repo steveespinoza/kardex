@@ -36,3 +36,15 @@ export function subtotal(cantidad, costo) {
   const texto = total.toString().padStart(3, "0");
   return `${texto.slice(0, -2)}.${texto.slice(-2)}`;
 }
+
+/** Suma montos en texto ("50.00", "13.00") en céntimos enteros; ignora los vacíos (null). */
+export function sumaMontos(montos) {
+  const centimos = montos
+    .filter((monto) => monto != null)
+    .reduce((total, monto) => {
+      const [enteros, decimales = ""] = monto.split(".");
+      return total + BigInt(enteros) * 100n + BigInt(decimales.padEnd(2, "0"));
+    }, 0n);
+  const texto = centimos.toString().padStart(3, "0");
+  return `${texto.slice(0, -2)}.${texto.slice(-2)}`;
+}

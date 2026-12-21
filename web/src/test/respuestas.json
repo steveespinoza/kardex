@@ -31,19 +31,6 @@
       }
     }
   },
-  "entrada_creada": {
-    "id": 1,
-    "codigo": "E-0001",
-    "producto_id": 1,
-    "producto_nombre": "Arroz",
-    "proveedor": "Distribuidora Sur",
-    "nro_factura": "F001-123",
-    "fecha_compra": "2026-12-20",
-    "cantidad": 10,
-    "unidad": "kg",
-    "costo_unitario": "5.00",
-    "subtotal": "50.00"
-  },
   "error_validacion_entrada": {
     "error": {
       "codigo": "VALIDACION",
@@ -97,34 +84,6 @@
       "stock": 0,
       "costo_promedio": "0.00",
       "valor": "0.00"
-    }
-  ],
-  "entradas": [
-    {
-      "id": 2,
-      "codigo": "E-0002",
-      "producto_id": 1,
-      "producto_nombre": "Arroz",
-      "proveedor": "Distribuidora Sur",
-      "nro_factura": "F001-123",
-      "fecha_compra": "2026-12-20",
-      "cantidad": 10,
-      "unidad": "kg",
-      "costo_unitario": "6.00",
-      "subtotal": "60.00"
-    },
-    {
-      "id": 1,
-      "codigo": "E-0001",
-      "producto_id": 1,
-      "producto_nombre": "Arroz",
-      "proveedor": "Distribuidora Sur",
-      "nro_factura": "F001-123",
-      "fecha_compra": "2026-12-20",
-      "cantidad": 10,
-      "unidad": "kg",
-      "costo_unitario": "5.00",
-      "subtotal": "50.00"
     }
   ],
   "salidas": [
@@ -186,5 +145,59 @@
         "saldo_valor": "82.50"
       }
     ]
+  },
+  "factura_creada": {
+    "entradas": [
+      {
+        "id": 1,
+        "codigo": "E-0001",
+        "producto_id": 1,
+        "producto_nombre": "Arroz",
+        "proveedor": "Distribuidora Sur",
+        "nro_factura": "F001-123",
+        "fecha_compra": "2026-12-20",
+        "cantidad": 10,
+        "unidad": "kg",
+        "costo_unitario": "5.00",
+        "subtotal": "50.00"
+      },
+      {
+        "id": 2,
+        "codigo": "E-0002",
+        "producto_id": 2,
+        "producto_nombre": "Azúcar",
+        "proveedor": "Distribuidora Sur",
+        "nro_factura": "F001-123",
+        "fecha_compra": "2026-12-20",
+        "cantidad": 4,
+        "unidad": "kg",
+        "costo_unitario": "3.25",
+        "subtotal": "13.00"
+      }
+    ]
+  },
+  "error_validacion_factura": {
+    "error": {
+      "codigo": "VALIDACION",
+      "mensaje": "Hay datos inválidos en la solicitud.",
+      "detalle": {
+        "campos": {
+          "proveedor": "No puede estar vacío",
+          "lineas.1.cantidad": "Debe ser mayor que 0",
+          "lineas.1.costo_unitario": "Máximo 2 decimales"
+        }
+      }
+    }
+  },
+  "error_producto_repetido": {
+    "error": {
+      "codigo": "PRODUCTO_REPETIDO",
+      "mensaje": "Un producto aparece más de una vez en la factura.",
+      "detalle": {
+        "campos": {
+          "lineas.1.producto_id": "Producto repetido en la factura"
+        }
+      }
+    }
   }
 }

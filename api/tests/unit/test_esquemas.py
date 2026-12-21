@@ -6,7 +6,7 @@ from pydantic import ValidationError
 from app import create_app
 from app.config import TestConfig
 from app.errors import errores_de_validacion
-from app.schemas import EntradaNueva, ProductoNuevo, SalidaNueva
+from app.schemas import EntradaNueva, FacturaNueva, LineaFactura, ProductoNuevo, SalidaNueva
 
 
 class ConfigSinBase(TestConfig):
@@ -87,3 +87,21 @@ def test_textos_vacios_y_faltantes():
         "categoria": "Máximo 60 caracteres",
         "unidad": "Campo obligatorio",
     }
+
+
+LINEA = {"producto_id": 1, "cantidad": 10, "costo_unitario": "5.00"}
+
+
+@pytest.mark.parametrize("cantidad", ["5", 5.0, True])
+def test_linea_de_factura_exige_cantidad_entera_estricta(cantidad):
+    assert "cantidad" in campos(LineaFactura, {**LINEA, "cantidad": cantidad})
+
+
+def test_factura_ubica_el_error_en_la_linea():
+    datos = {
+        "proveedor": "Distribuidora Sur",
+        "nro_factura": "F001-123",
+        "fecha_compra": "2026-12-20",
+        "lineas": [LINEA, {**LINEA, "costo_unitario": "1.234"}],
+    }
+    assert campos(FacturaNueva, datos) == {"lineas.1.costo_unitario": "Máximo 2 decimales"}
