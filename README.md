@@ -10,6 +10,7 @@ Sistema web de control de inventario (kardex) para una tienda. Registra producto
 - **Kardex:** movimientos por producto con saldos en cantidad, costo promedio y valor.
 - **Buscador de productos:** en Entradas, Salidas y Kardex el producto se busca escribiendo al menos 3 caracteres de su nombre o código, sin distinguir mayúsculas ni tildes. Busca entre todos los productos y muestra hasta 20 sugerencias.
 - **Paginación:** Productos, Salidas y Kardex se muestran de 20 en 20, con botones «Anterior» y «Siguiente».
+- **Asistente de consultas:** pantalla donde se pregunta en lenguaje natural por el stock, los costos, las compras (por proveedor o factura) y las salidas. Responde con los datos registrados usando la API de Claude (modelo Claude Haiku 5.5) y solo consulta: nunca registra ni modifica nada. La conversación no se guarda y admite hasta 20 preguntas.
 - **Datos de prueba:** `flask --app wsgi poblar --confirmar` reemplaza el inventario por 40 productos, 100 entradas y 100 salidas.
 
 ## Stack
@@ -19,6 +20,7 @@ Sistema web de control de inventario (kardex) para una tienda. Registra producto
 | Frontend | React (JavaScript/JSX) + Vite | Vercel |
 | API | Flask (Python) | Render |
 | Base de datos | PostgreSQL | Neon |
+| Asistente | API de Claude (SDK `anthropic`) | Anthropic |
 
 El diseño técnico está en [ARQUITECTURA.md](ARQUITECTURA.md).
 
@@ -41,6 +43,7 @@ La API se despliega en Render con [`render.yaml`](render.yaml), la web en Vercel
 2. **Render — API.** *New → Blueprint*, elegir este repositorio y completar las variables que se piden:
    - `DATABASE_URL`: la cadena del paso 1.
    - `CORS_ORIGINS`: de momento puede quedar vacía; se completa en el paso 4.
+   - `ANTHROPIC_API_KEY`: clave de la API de Claude para el asistente (ver «Asistente de consultas» más abajo). Sin ella, el resto del sistema funciona y el asistente responde que no está disponible.
 
    El Blueprint crea el servicio `kardex-api` (Python 3.13, plan gratuito, región Virginia). Al arrancar aplica las migraciones (`flask --app wsgi db upgrade`) y luego levanta gunicorn. Al terminar, anotar su URL (por ejemplo `https://kardex-api.onrender.com`) y comprobar que `<url>/api/productos` responde `[]`.
 3. **Vercel — web.** *Add New → Project*, importar este repositorio y configurar:
@@ -56,7 +59,16 @@ Notas:
 - Las vistas previas de Vercel (URLs por rama) tienen otro dominio; para usarlas contra la API hay que añadirlas a `CORS_ORIGINS`.
 - El despliegue usa el **plan gratuito** de Render, pensado para la demo: la API se apaga tras 15 minutos sin tráfico y la primera petición después tarda cerca de un minuto. Antes de mostrarla, abrir `<url>/api/productos` para despertarla.
 - Para uso diario, cambiar en `render.yaml` a `plan: 0.5c-512mb` (USD 7 al mes, siempre encendida) y mover las migraciones a `preDeployCommand`, que solo existe en los planes de pago.
-- Ningún secreto va al repositorio: `DATABASE_URL` vive solo en el panel de Render.
+- Ningún secreto va al repositorio: `DATABASE_URL` y `ANTHROPIC_API_KEY` viven solo en el panel de Render.
+
+### Asistente de consultas
+
+1. Crear una cuenta en la Consola de Anthropic (platform.claude.com), distinta de una cuenta de claude.ai, y cargar crédito en *Billing*.
+2. Recomendado: fijar un tope de gasto mensual en *Limits*. Es el único control de gasto del asistente, porque la app no tiene usuarios.
+3. Crear una clave en *API Keys* (por ejemplo, «kardex-render») y guardarla en Render como `ANTHROPIC_API_KEY`.
+4. Opcional: `CHAT_MODELO` (por defecto `claude-haiku-5-5`) y `CHAT_ESFUERZO` (`low`, `medium` o `high`; por defecto `medium`) cambian el modelo y el esfuerzo sin tocar el código.
+
+Una pregunta usa de 1 a 3 llamadas al modelo; con Haiku cuesta alrededor de una décima de centavo de dólar.
 
 ## Arranque local con Docker (opcional)
 
@@ -80,6 +92,7 @@ python -m venv .venv
 .venv\Scripts\activate          # Windows (en Linux/macOS: source .venv/bin/activate)
 pip install -e ".[dev]"
 cp .env.example .env              # completar DATABASE_URL y TEST_DATABASE_URL
+ant auth login                    # opcional, para el asistente (o ANTHROPIC_API_KEY en .env)
 flask --app wsgi db upgrade       # crea o actualiza las tablas
 flask --app wsgi run              # API en http://localhost:5000
 ```
@@ -105,6 +118,9 @@ flask --app wsgi run              # API en http://localhost:5000
 | POST | `/api/entradas/factura` | Registra una factura: una entrada por línea, todas o ninguna |
 | GET / POST | `/api/salidas?pagina=N` | Página de salidas, la más reciente primero / registra un retiro (409 si supera el stock) |
 | GET | `/api/kardex/<producto_id>?pagina=N` | Producto con su saldo actual y una página de sus movimientos, en orden de registro |
+| POST | `/api/asistente` | Responde la última pregunta de `{"mensajes": [{"rol": "usuario" \| "asistente", "texto"}]}` con `{"respuesta"}`; 503 si el servicio de IA no está disponible y 422 si no pudo responder |
+
+Las pruebas nunca llaman a Claude: usan un cliente falso, y si una prueba intentara crear el cliente real, falla.
 
 Las listas se entregan de 20 en 20 con el formato `{"registros", "pagina", "por_pagina", "total", "paginas"}`; una página fuera de rango devuelve `registros: []` con el total real. Los montos viajan como texto con 2 decimales (`"27.50"`) y los errores tienen siempre la forma `{"error": {"codigo", "mensaje", "detalle"}}`.
 
