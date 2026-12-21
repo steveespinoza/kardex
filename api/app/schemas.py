@@ -1,0 +1,121 @@
+"""Validación de lo que llega a la API y serialización de lo que sale.
+
+- Los campos no esperados se rechazan: el cliente no decide código, unidad ni subtotal.
+- Las cantidades son enteros estrictos: 5.0, "5" o true no se aceptan (RN-4).
+- Los montos salen como texto con 2 decimales para no perder precisión en JSON (RN-12).
+"""
+
+from datetime import date
+from decimal import Decimal
+from typing import Annotated, Any
+
+from annotated_types import Gt
+from pydantic import BaseModel, ConfigDict, Field, Strict, StringConstraints, field_validator
+
+from app import fechas
+from app.models import Entrada, Movimiento, Producto, Salida
+from app.services.inventario import Saldo, a_centimos
+
+
+def _texto(maximo: int):
+    return Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=maximo)]
+
+
+EnteroPositivo = Annotated[int, Strict(), Gt(0)]
+CostoUnitario = Annotated[Decimal, Field(gt=0, max_digits=12, decimal_places=2)]
+
+
+def _no_futura(valor: date) -> date:
+    if valor > fechas.hoy():
+        raise ValueError("La fecha no puede ser posterior a hoy")
+    return valor
+
+
+class _Entrada(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ProductoNuevo(_Entrada):
+    nombre: _texto(120)
+    categoria: _texto(60)
+    unidad: _texto(20)
+
+
+class EntradaNueva(_Entrada):
+    producto_id: EnteroPositivo
+    proveedor: _texto(120)
+    nro_factura: _texto(30)
+    fecha_compra: date
+    cantidad: EnteroPositivo
+    costo_unitario: CostoUnitario
+
+    _fecha = field_validator("fecha_compra")(_no_futura)
+
+
+class SalidaNueva(_Entrada):
+    producto_id: EnteroPositivo
+    fecha_salida: date
+    cantidad: EnteroPositivo
+
+    _fecha = field_validator("fecha_salida")(_no_futura)
+
+
+def monto(valor: Decimal) -> str:
+    return str(a_centimos(valor))
+
+
+def producto_a_dict(producto: Producto, saldo: Saldo) -> dict[str, Any]:
+    return {
+        "id": producto.id,
+        "codigo": producto.codigo,
+        "nombre": producto.nombre,
+        "categoria": producto.categoria,
+        "unidad": producto.unidad,
+        "stock": saldo.cantidad,
+        "costo_promedio": monto(saldo.costo_promedio),
+        "valor": monto(saldo.valor),
+    }
+
+
+def entrada_a_dict(entrada: Entrada) -> dict[str, Any]:
+    return {
+        "id": entrada.id,
+        "codigo": entrada.codigo,
+        "producto_id": entrada.producto_id,
+        "producto_nombre": entrada.producto.nombre,
+        "proveedor": entrada.proveedor,
+        "nro_factura": entrada.nro_factura,
+        "fecha_compra": entrada.fecha_compra.isoformat(),
+        "cantidad": entrada.cantidad,
+        "unidad": entrada.producto.unidad,
+        "costo_unitario": monto(entrada.costo_unitario),
+        "subtotal": monto(entrada.cantidad * entrada.costo_unitario),
+    }
+
+
+def salida_a_dict(salida: Salida, movimiento: Movimiento) -> dict[str, Any]:
+    return {
+        "id": salida.id,
+        "codigo": salida.codigo,
+        "producto_id": salida.producto_id,
+        "producto_nombre": salida.producto.nombre,
+        "fecha_salida": salida.fecha_salida.isoformat(),
+        "cantidad": salida.cantidad,
+        "unidad": salida.producto.unidad,
+        "costo_unitario": monto(movimiento.costo_unitario),
+        "costo_total": monto(movimiento.costo_total),
+    }
+
+
+def movimiento_a_dict(movimiento: Movimiento) -> dict[str, Any]:
+    return {
+        "codigo": movimiento.ref_codigo,
+        "tipo": "entrada" if movimiento.tipo == "E" else "salida",
+        "fecha": movimiento.fecha.isoformat(),
+        "cantidad": movimiento.cantidad,
+        "costo_unitario": monto(movimiento.costo_unitario),
+        "costo_total": monto(movimiento.costo_total),
+        "saldo_cantidad": movimiento.saldo_cantidad,
+        "saldo_costo_promedio": monto(movimiento.saldo_costo_prom),
+        "saldo_valor": monto(movimiento.saldo_valor),
+    }

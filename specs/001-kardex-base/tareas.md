@@ -36,7 +36,7 @@ Cada tarea es pequeña, verificable y se entrega en un commit (`Tarea: TNNN` en 
 ## Fase 4: Implementación de la API
 
 - [x] **T030** Implementar en `api/app/services/inventario.py` las funciones puras de cálculo de entrada y salida según la política de redondeo del plan. *Verificable:* pasa T020.
-- [ ] **T031** Crear `api/app/schemas.py` con los modelos Pydantic de entrada (`StrictInt`, `Decimal` con 2 decimales, textos recortados, fecha no futura en `APP_TIMEZONE`, `extra="forbid"`) y las funciones de serialización (montos como texto).
+- [x] **T031** Crear `api/app/schemas.py` con los modelos Pydantic de entrada (`StrictInt`, `Decimal` con 2 decimales, textos recortados, fecha no futura en `APP_TIMEZONE`, `extra="forbid"`) y las funciones de serialización (montos como texto).
 - [ ] **T032** Implementar `crear_producto` (con traducción de la violación de nombre único a `NombreDuplicado`), `listar_productos` con `LEFT JOIN LATERAL` en `services/consultas.py`, y `blueprints/productos.py`. *Verificable:* pasa T021.
 - [ ] **T033** Implementar `registrar_entrada` (transacción, bloqueo `FOR UPDATE`, código, movimiento), `listar_entradas` y `blueprints/entradas.py`. *Verificable:* pasa T022.
 - [ ] **T034** Implementar `registrar_salida` (transacción, bloqueo, validación de stock, vaciado), `listar_salidas` y `blueprints/salidas.py`. *Verificable:* pasan T023 y T025.
